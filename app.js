@@ -43,7 +43,9 @@
     $('modalEyebrow').textContent=income?'REGISTRAR INGRESO':'REGISTRAR GASTO';
     $('modalTitle').textContent=income?'Registrar venta':'Agregar gasto';
     $('saveMovement').textContent=income?'Guardar ingreso':'Guardar gasto';
-    $('productField').hidden=!income;\n    $('productName').value='';\n    $('entryDate').value=localDate();
+    $('productField').hidden=!income;
+    $('productName').value='';
+    $('entryDate').value=localDate();
     $('amount').value='';
     $('note').value='';
     $('formFeedback').textContent='';
