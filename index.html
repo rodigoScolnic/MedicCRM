@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
-  <script src="app.js?v=6" defer></script>
+  <link rel="stylesheet" href="styles.css?v=7">
+  <script src="app.js?v=7" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -22,7 +22,6 @@
       <nav class="dropdown-menu" id="dropdownMenu" aria-label="Acciones">
         <button type="button" data-open-form="expense"><span class="menu-symbol expense-symbol">−</span>Agregar gasto</button>
         <button type="button" data-open-form="income"><span class="menu-symbol income-symbol">＋</span>Agregar ingreso</button>
-        <button type="button" id="openCatalog"><span class="menu-symbol income-symbol">▦</span>Catálogo de venta</button>
       </nav>
     </header>
 
@@ -82,18 +81,12 @@
       <p class="eyebrow" id="modalEyebrow">NUEVO MOVIMIENTO</p>
       <h2 id="modalTitle">Registrar venta</h2>
       <form id="movementForm">
-        <div id="saleProductFields" hidden>
-          <label for="saleProduct">Producto del catálogo</label>
-          <select id="saleProduct"></select>
-          <label for="saleQuantity">Cantidad</label>
-          <input id="saleQuantity" type="number" min="1" step="1" value="1">
-        </div>
         <label for="amount">Importe</label>
         <div class="amount-input"><span>$</span><input id="amount" type="number" min="1" step="0.01" placeholder="0" required inputmode="decimal"></div>
         <label for="category">Categoría</label>
         <select id="category" required></select>
         <label for="note">Detalle <span class="optional">OPCIONAL</span></label>
-        <input id="note" rows="4" maxlength="500" placeholder="Escribí un detalle sobre la venta...">
+        <textarea id="note" rows="4" maxlength="500" placeholder="Escribí un detalle sobre el movimiento..."></textarea>
         <label for="entryDate">Fecha</label>
         <input id="entryDate" type="date" required>
         <p class="form-feedback" id="formFeedback" aria-live="polite"></p>
