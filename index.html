@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11">
-  <script src="app.js?v=11" defer></script>
+  <link rel="stylesheet" href="styles.css?v=13">
+  <script src="app.js?v=13" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -74,6 +74,15 @@
         </article>
       </section>
     </main>
+    <main class="daily-sales-page" id="dailySalesPage" hidden>
+      <section class="daily-page-intro">
+        <p class="eyebrow">HISTORIAL</p>
+        <h2>Ventas por día</h2>
+        <p>Seleccioná una fecha para ver el detalle de las ventas.</p>
+      </section>
+      <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
+      <section id="dailySalesList" class="daily-sales-list" aria-live="polite"></section>
+    </main>
     <footer class="bottom-nav" aria-label="Navegación principal">
       <button type="button" class="bottom-nav-item active" id="navHome"><span>⌂</span>Inicio</button>
       <button type="button" class="bottom-nav-item" id="navDailySales"><span>▤</span>Ventas por día</button>
@@ -124,17 +133,6 @@
         <button class="primary-button modal-submit" type="submit">＋ Agregar a la lista</button>
       </form>
       <div id="catalogList" class="catalog-list"></div>
-    </section>
-  </div>
-  <div class="modal-backdrop" id="dailySalesModal" hidden>
-    <section class="modal daily-sales-modal" role="dialog" aria-modal="true" aria-labelledby="dailySalesTitle">
-      <button class="modal-close" id="closeDailySales" type="button" aria-label="Cerrar">×</button>
-      <p class="eyebrow">HISTORIAL DE VENTAS</p>
-      <h2 id="dailySalesTitle">Resumen por día</h2>
-      <p class="daily-sales-intro">Elegí una fecha para consultar las ventas de ese día.</p>
-      <label class="daily-sales-label" for="dailySalesDate">Día</label>
-      <select id="dailySalesDate" class="daily-sales-select"></select>
-      <div id="dailySalesList" class="daily-sales-list"></div>
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
