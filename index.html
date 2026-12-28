@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
-  <script src="app.js?v=10" defer></script>
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script src="app.js?v=11" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -83,10 +83,16 @@
       <h2 id="modalTitle">Registrar venta</h2>
       <form id="movementForm">
         <div id="productField">
-          <label for="saleProduct">Producto</label>
-          <select id="saleProduct"><option value="">Seleccioná un producto</option></select>
-          <label for="saleQuantity">Cantidad</label>
-          <input id="saleQuantity" type="number" min="1" step="1" value="1">
+          <div class="sale-product-row">
+            <div class="sale-product-choice">
+              <label for="saleProduct">Producto</label>
+              <select id="saleProduct"><option value="">Seleccioná un producto</option></select>
+            </div>
+            <div class="sale-quantity-choice">
+              <label for="saleQuantity">Cantidad</label>
+              <input id="saleQuantity" type="number" min="1" step="1" value="1">
+            </div>
+          </div>
           <p id="salePriceHint" class="panel-caption"></p>
         </div>
         <label for="amount">Importe</label>
