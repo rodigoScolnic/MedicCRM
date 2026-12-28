@@ -89,3 +89,16 @@ button,input,select{font:inherit}
 .daily-sales-line small{color:var(--muted);font-size:10px}
 .daily-sales-line>strong{white-space:nowrap;color:var(--ink);font-size:11px}
 @media(max-width:420px){.bottom-nav{gap:20px}.bottom-nav-item{min-width:75px}}
+
+/* Resumen de ventas: selector de fecha y detalle */
+.daily-sales-label{display:block;margin:0 0 7px;color:#506174;font-size:11px;font-weight:700}
+.daily-sales-select{width:100%;height:44px;padding:0 12px;border:1px solid #dfe7eb;border-radius:9px;background:#fff;color:var(--ink);font-size:13px;font-weight:600}
+.daily-sales-select:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px #27b99a18}
+.daily-sales-list{display:grid;gap:10px;margin-top:17px}
+.daily-sale-item{padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.daily-sale-product{display:block;color:var(--ink);font:800 14px Manrope,sans-serif}
+.daily-sale-price{margin:8px 0 4px;color:var(--green);font-size:12px;font-weight:700}
+.daily-sale-note{margin:0;color:#687888;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.daily-sales-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:5px;padding:17px 14px;border-radius:10px;background:#eef8f5;color:var(--navy)}
+.daily-sales-footer strong:first-child{font-size:11px;letter-spacing:.7px}
+.daily-sales-footer strong:last-child{font:800 19px Manrope,sans-serif;color:var(--green)}
