@@ -45,17 +45,21 @@
   function totals(entries){
     return entries.reduce((acc,e)=>{if(e.type==='expense')acc.expense+=Number(e.amount);else acc.income+=Number(e.amount);return acc;},{income:0,expense:0});
   }
-  let selectedSalesDate='';
+  let selectedSalesDate=localDate();
   function renderDailySales(){
     const tabs=$('dailyDateTabs');
     const list=$('dailySalesList');
     tabs.replaceChildren();
+    const year=new Date().getFullYear();
     const sales=state.entries.filter(e=>e.type==='income');
     const grouped=sales.reduce((groups,sale)=>{(groups[sale.date] ||= []).push(sale);return groups;},{});
-    const dates=Object.keys(grouped).sort((a,b)=>b.localeCompare(a));
-    if(!dates.length){
-      selectedSalesDate='';
-      const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='Todavía no hay ventas registradas.';list.replaceChildren(empty);return;
+    const dates=[];
+    for(let month=0;month<12;month++){
+      const days=new Date(year,month+1,0).getDate();
+      for(let day=1;day<=days;day++){
+        const date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+        dates.push(date);
+      }
     }
     if(!dates.includes(selectedSalesDate))selectedSalesDate=dates[0];
     dates.forEach(date=>{
@@ -69,18 +73,25 @@
     });
     const daySales=grouped[selectedSalesDate]||[];
     list.replaceChildren();
-    daySales.forEach(sale=>{
-      const card=document.createElement('article');card.className='daily-sale-item';
-      const product=document.createElement('strong');product.className='daily-sale-product';product.textContent=sale.product||'Venta';
-      const price=document.createElement('p');price.className='daily-sale-price';price.textContent='Precio: '+money(sale.amount);
-      const detail=document.createElement('p');detail.className='daily-sale-note';detail.textContent='Detalle: '+(sale.note||'Sin detalle');
-      card.append(product,price,detail);list.append(card);
-    });
+    if(!daySales.length){
+      const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='No hay ventas registradas para este día.';
+      list.append(empty);
+    } else {
+      daySales.forEach(sale=>{
+        const card=document.createElement('article');card.className='daily-sale-item';
+        const product=document.createElement('strong');product.className='daily-sale-product';product.textContent=sale.product||'Venta';
+        const price=document.createElement('p');price.className='daily-sale-price';price.textContent='Precio: '+money(sale.amount);
+        const detail=document.createElement('p');detail.className='daily-sale-note';detail.textContent='Detalle: '+(sale.note||'Sin detalle');
+        card.append(product,price,detail);list.append(card);
+      });
+    }
     const total=daySales.reduce((sum,sale)=>sum+Number(sale.amount),0);
     const footer=document.createElement('div');footer.className='daily-sales-footer';
     const label=document.createElement('strong');label.textContent='TOTAL DEL DÍA';
     const amount=document.createElement('strong');amount.textContent=money(total);
     footer.append(label,amount);list.append(footer);
+    const active=tabs.querySelector('.daily-date-tab.active');
+    active?.scrollIntoView({block:'nearest',inline:'center'});
   }
   function render(){
     const today=localDate();
