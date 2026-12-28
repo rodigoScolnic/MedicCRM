@@ -138,3 +138,13 @@ button,input,select{font:inherit}
 
 .daily-expense-row .daily-table-product,.daily-expense-price{color:var(--red)!important}
 .daily-expense-row{background:#fff8f6}
+
+/* Gastos en rojo y totales diarios separados */
+.daily-expense-row td{color:var(--red)!important}
+.daily-expense-row .daily-table-detail{color:var(--red)!important}
+.daily-totals{display:grid;gap:10px;padding:16px 18px}
+.daily-total-line{display:flex;justify-content:space-between;align-items:center;gap:14px;color:var(--ink);font-size:12px}
+.daily-total-line strong{font:800 14px Manrope,sans-serif;white-space:nowrap}
+.daily-total-line.expense-total,.daily-total-line.expense-total strong{color:var(--red)}
+.daily-total-line.net-total{border-top:1px solid #dce9e5;padding-top:12px;margin-top:2px;font-weight:800}
+.daily-total-line.net-total strong{font-size:18px;color:var(--navy)}
