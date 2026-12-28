@@ -74,6 +74,11 @@
         </article>
       </section>
     </main>
+    <footer class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="bottom-nav-item active" id="navHome"><span>⌂</span>Inicio</button>
+      <button type="button" class="bottom-nav-item" id="navDailySales"><span>▤</span>Ventas por día</button>
+      <button type="button" class="bottom-nav-item" id="navProducts"><span>＋</span>Productos</button>
+    </footer>
   </div>
 
   <div class="modal-backdrop" id="movementModal" hidden>
@@ -119,6 +124,15 @@
         <button class="primary-button modal-submit" type="submit">＋ Agregar a la lista</button>
       </form>
       <div id="catalogList" class="catalog-list"></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="dailySalesModal" hidden>
+    <section class="modal daily-sales-modal" role="dialog" aria-modal="true" aria-labelledby="dailySalesTitle">
+      <button class="modal-close" id="closeDailySales" type="button" aria-label="Cerrar">×</button>
+      <p class="eyebrow">HISTORIAL DE VENTAS</p>
+      <h2 id="dailySalesTitle">Resumen por día</h2>
+      <p class="daily-sales-intro">Consultá cuánto vendiste cada día y qué productos registraste.</p>
+      <div id="dailySalesList" class="daily-sales-list"></div>
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
