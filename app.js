@@ -95,17 +95,10 @@
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
     const incomeTotal=daySales.filter(item=>item.type!=='expense').reduce((sum,item)=>sum+Number(item.amount),0);
     const expenseTotal=daySales.filter(item=>item.type==='expense').reduce((sum,item)=>sum+Number(item.amount),0);
-    const footer=document.createElement('div');footer.className='daily-sales-footer daily-totals';
-    const addTotal=(name,value,kind='')=>{
-      const line=document.createElement('div');line.className='daily-total-line '+kind;
-      const label=document.createElement('span');label.textContent=name;
-      const amount=document.createElement('strong');amount.textContent=(kind==='expense-total'?'−':'')+money(value);
-      line.append(label,amount);footer.append(line);
-    };
-    addTotal('Total de ventas',incomeTotal,'income-total');
-    addTotal('Total de gastos',expenseTotal,'expense-total');
-    addTotal('Total del día',incomeTotal-expenseTotal,'net-total');
-    list.append(footer);
+    const footer=document.createElement('div');footer.className='daily-sales-footer';
+    const label=document.createElement('strong');label.textContent='TOTAL';
+    const amount=document.createElement('strong');amount.textContent=(incomeTotal-expenseTotal<0?'−':'')+money(Math.abs(incomeTotal-expenseTotal));
+    footer.append(label,amount);list.append(footer);
     const active=tabs.querySelector('.daily-date-tab.active');
     active?.scrollIntoView({block:'nearest',inline:'center'});
   }
