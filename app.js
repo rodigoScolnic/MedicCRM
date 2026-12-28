@@ -23,7 +23,7 @@
     $('productCount').textContent=state.products.length+' producto'+(state.products.length===1?'':'s');
     if(!state.products.length){const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='Todavía no agregaste productos.';list.append(empty);}
     state.products.forEach(product=>{
-      const item=document.createElement('div');item.className='catalog-item';
+      const item=document.createElement('div');item.className='catalog-card';
       const info=document.createElement('div');const name=document.createElement('strong');name.textContent=product.name;const price=document.createElement('span');price.textContent=money(product.price);info.append(name,price);
       const actions=document.createElement('div');actions.className='catalog-actions';
       const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>{const nameValue=prompt('Nombre del producto:',product.name);if(nameValue===null)return;const priceValue=prompt('Precio:',String(product.price));if(priceValue===null)return;const priceNumber=Number(priceValue);if(!nameValue.trim()||!Number.isFinite(priceNumber)||priceNumber<=0){showToast('Ingresá un nombre y un precio válido.');return;}product.name=nameValue.trim();product.price=priceNumber;saveState();renderCatalog();fillProductOptions();});
