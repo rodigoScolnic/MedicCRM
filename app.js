@@ -51,8 +51,8 @@
     const list=$('dailySalesList');
     tabs.replaceChildren();
     const year=new Date().getFullYear();
-    const sales=state.entries.filter(e=>e.type==='income');
-    const grouped=sales.reduce((groups,sale)=>{(groups[sale.date] ||= []).push(sale);return groups;},{});
+    const movements=state.entries;
+    const grouped=movements.reduce((groups,movement)=>{(groups[movement.date] ||= []).push(movement);return groups;},{});
     const dates=[];
     for(let month=0;month<12;month++){
       const days=new Date(year,month+1,0).getDate();
@@ -80,21 +80,24 @@
     thead.append(headRow);table.append(thead);
     const tbody=document.createElement('tbody');
     if(!daySales.length){
-      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=3;cell.className='daily-table-empty';cell.textContent='No hay ventas registradas para este día.';row.append(cell);tbody.append(row);
+      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=3;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
     } else {
       daySales.forEach(sale=>{
         const row=document.createElement('tr');
-        const product=document.createElement('td');product.className='daily-table-product';product.textContent=sale.product||'Venta';
-        const price=document.createElement('td');price.className='daily-table-price';price.textContent=money(sale.amount);
+        const isExpense=sale.type==='expense';
+        if(isExpense)row.className='daily-expense-row';
+        const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta');
+        const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(sale.amount);
         const detail=document.createElement('td');detail.className='daily-table-detail';detail.textContent=sale.note||'—';
         row.append(product,price,detail);tbody.append(row);
       });
     }
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
-    const total=daySales.reduce((sum,sale)=>sum+Number(sale.amount),0);
+    const incomeTotal=daySales.filter(item=>item.type!=='expense').reduce((sum,item)=>sum+Number(item.amount),0);
+    const expenseTotal=daySales.filter(item=>item.type==='expense').reduce((sum,item)=>sum+Number(item.amount),0);
     const footer=document.createElement('div');footer.className='daily-sales-footer';
-    const label=document.createElement('strong');label.textContent='TOTAL DEL DÍA';
-    const amount=document.createElement('strong');amount.textContent=money(total);
+    const label=document.createElement('strong');label.textContent='VENTAS · GASTOS';
+    const amount=document.createElement('strong');amount.textContent=money(incomeTotal)+' · −'+money(expenseTotal);
     footer.append(label,amount);list.append(footer);
     const active=tabs.querySelector('.daily-date-tab.active');
     active?.scrollIntoView({block:'nearest',inline:'center'});
