@@ -135,3 +135,6 @@ button,input,select{font:inherit}
 .daily-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .daily-title-row h2{margin:0}
 .daily-title-row .today-shortcut{margin:0}
+
+.daily-expense-row .daily-table-product,.daily-expense-price{color:var(--red)!important}
+.daily-expense-row{background:#fff8f6}
