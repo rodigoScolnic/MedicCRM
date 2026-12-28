@@ -26,7 +26,7 @@
     const sums=totals(entries);
     const balance=sums.income-sums.expense;
     $('todaySales').textContent=money(sums.income);
-    $('salesCount').textContent=entries.filter(e=>e.type==='income'&&e.category==='Venta').length+' ventas registradas hoy';
+    $('salesCount').textContent=entries.filter(e=>e.type==='income').length+' ventas registradas hoy';
     $('todayIncome').textContent=money(sums.income);
     $('todayExpenses').textContent=money(sums.expense);
     $('todayBalance').textContent=(balance<0?'−':'')+money(Math.abs(balance));
@@ -43,7 +43,7 @@
     $('modalEyebrow').textContent=income?'REGISTRAR INGRESO':'REGISTRAR GASTO';
     $('modalTitle').textContent=income?'Registrar venta':'Agregar gasto';
     $('saveMovement').textContent=income?'Guardar ingreso':'Guardar gasto';
-    $('entryDate').value=localDate();
+    $('productField').hidden=!income;\n    $('productName').value='';\n    $('entryDate').value=localDate();
     $('amount').value='';
     $('note').value='';
     $('formFeedback').textContent='';
@@ -81,7 +81,7 @@
     if(!Number.isFinite(amount)||amount<=0){$('formFeedback').textContent='Ingresá un importe mayor a cero.';return;}
     if(!date){$('formFeedback').textContent='Elegí una fecha válida.';return;}
     const id=window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
-    state.entries.push({id,type:currentType,amount:Math.round(amount*100)/100,note:$('note').value.trim(),date,createdAt:new Date().toISOString()});
+    state.entries.push({id,type:currentType,amount:Math.round(amount*100)/100,product:currentType==='income'?$('productName').value.trim():'',note:$('note').value.trim(),date,createdAt:new Date().toISOString()});
     saveState();closeForm();render();
     showToast((currentType==='income'?'Ingreso':'Gasto')+' registrado correctamente.');
   });
