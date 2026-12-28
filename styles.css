@@ -67,3 +67,25 @@ button,input,select{font:inherit}
 .modal textarea{display:block;width:100%;min-height:96px;resize:vertical;padding:11px;border:1px solid #e1e8ec;border-radius:8px;background:#fff;color:#405266;font:12px "DM Sans",sans-serif;line-height:1.5}.modal textarea:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px #27b99a18}
 
 .sale-product-row{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:10px;align-items:end}.sale-product-choice,.sale-quantity-choice{min-width:0}.sale-product-row label{margin:14px 0 7px}.sale-product-choice select,.sale-quantity-choice input{width:100%;height:42px;padding:0 10px;border:1px solid #e1e8ec;border-radius:8px;background:#fff;color:#405266;font-size:12px}.sale-quantity-choice input{text-align:center}.sale-product-row select:focus,.sale-quantity-choice input:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px #27b99a18}#salePriceHint{margin-top:8px}
+
+/* Navegación inferior */
+.app-shell{padding-bottom:82px}
+.bottom-nav{position:fixed;z-index:8;left:0;right:0;bottom:0;min-height:70px;padding:8px max(18px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;justify-content:center;gap:clamp(25px,8vw,110px);background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px #203b4c0a}
+.bottom-nav-item{min-width:85px;display:grid;justify-items:center;align-content:center;gap:3px;border:0;background:transparent;color:#8794a2;font-size:10px;font-weight:700;cursor:pointer}
+.bottom-nav-item span{font-size:21px;line-height:1.2}
+.bottom-nav-item.active{color:var(--teal-dark)}
+.daily-sales-modal{width:min(100%,560px);max-height:min(88vh,780px);overflow:auto}
+.daily-sales-intro{margin:-12px 0 20px;color:var(--muted);font-size:12px;line-height:1.5}
+.daily-sales-list{display:grid;gap:12px}
+.daily-sales-card{padding:15px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.daily-sales-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.daily-sales-heading>strong:first-child{color:var(--ink);font-size:12px;text-transform:capitalize}
+.daily-sales-total{color:var(--green);font:800 15px Manrope,sans-serif;white-space:nowrap}
+.daily-sales-count{margin:5px 0 12px;color:var(--muted);font-size:10px}
+.daily-sales-details{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.daily-sales-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:#536477;font-size:11px}
+.daily-sales-line>span{display:grid;gap:3px}
+.daily-sales-line>span strong{color:var(--ink);font-size:11px}
+.daily-sales-line small{color:var(--muted);font-size:10px}
+.daily-sales-line>strong{white-space:nowrap;color:var(--ink);font-size:11px}
+@media(max-width:420px){.bottom-nav{gap:20px}.bottom-nav-item{min-width:75px}}
