@@ -129,3 +129,9 @@ button,input,select{font:inherit}
 .daily-table-detail{color:#687888;line-height:1.5;overflow-wrap:anywhere;min-width:160px}
 .daily-table-empty{text-align:center;color:var(--muted);padding:24px!important}
 @media(max-width:520px){.daily-date-toolbar{gap:6px}.today-shortcut{padding:8px 9px}.daily-sales-table th,.daily-sales-table td{padding:11px 9px}.daily-table-product{min-width:95px}.daily-table-detail{min-width:120px}}
+
+
+/* Botón Hoy junto al título de ventas */
+.daily-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.daily-title-row h2{margin:0}
+.daily-title-row .today-shortcut{margin:0}
