@@ -13,10 +13,35 @@
   function loadState(){
     try {
       const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
-      return {entries:Array.isArray(saved.entries)?saved.entries.filter(e=>e&&e.id&&Number.isFinite(Number(e.amount))).map(e=>({...e,type:e.type==='expense'?'expense':'income'})):[],goal:Number(saved.goal)||0};
+      return {entries:Array.isArray(saved.entries)?saved.entries.filter(e=>e&&e.id&&Number.isFinite(Number(e.amount))).map(e=>({...e,type:e.type==='expense'?'expense':'income'})):[],products:Array.isArray(saved.products)?saved.products.filter(p=>p&&p.id&&p.name&&Number(p.price)>0):[],goal:Number(saved.goal)||0};
     } catch { return {entries:[],goal:0}; }
   }
   function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+  function renderCatalog(){
+    const list=$('catalogList');
+    list.replaceChildren();
+    if(!state.products.length){const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='Todavía no agregaste productos.';list.append(empty);}
+    state.products.forEach(product=>{
+      const item=document.createElement('div');item.className='catalog-item';
+      const info=document.createElement('div');const name=document.createElement('strong');name.textContent=product.name;const price=document.createElement('span');price.textContent=money(product.price);info.append(name,price);
+      const actions=document.createElement('div');actions.className='catalog-actions';
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>{const nameValue=prompt('Nombre del producto:',product.name);if(nameValue===null)return;const priceValue=prompt('Precio:',String(product.price));if(priceValue===null)return;const priceNumber=Number(priceValue);if(!nameValue.trim()||!Number.isFinite(priceNumber)||priceNumber<=0){showToast('Ingresá un nombre y un precio válido.');return;}product.name=nameValue.trim();product.price=priceNumber;saveState();renderCatalog();fillProductOptions();});
+      const remove=document.createElement('button');remove.type='button';remove.className='delete-product';remove.textContent='Eliminar';remove.addEventListener('click',()=>{if(!confirm('¿Eliminar '+product.name+' de la lista?'))return;state.products=state.products.filter(p=>p.id!==product.id);saveState();renderCatalog();fillProductOptions();});
+      actions.append(edit,remove);item.append(info,actions);list.append(item);
+    });
+  }
+  function fillProductOptions(){
+    const select=$('saleProduct');const selected=select.value;select.replaceChildren(new Option('Seleccioná un producto',''));
+    state.products.forEach(product=>select.add(new Option(product.name+' — '+money(product.price),product.id)));
+    if(state.products.some(p=>p.id===selected))select.value=selected;
+    updateSaleAmount();
+  }
+  function updateSaleAmount(){
+    if(currentType!=='income')return;
+    const product=state.products.find(p=>p.id===$('saleProduct').value);const quantity=Math.max(1,Number($('saleQuantity').value)||1);
+    $('amount').value=product?String(Math.round(product.price*quantity*100)/100):'';
+    $('salePriceHint').textContent=product?money(product.price)+' por unidad · Total: '+money(product.price*quantity):'Elegí un producto para calcular el total.';
+  }
   function totals(entries){
     return entries.reduce((acc,e)=>{if(e.type==='expense')acc.expense+=Number(e.amount);else acc.income+=Number(e.amount);return acc;},{income:0,expense:0});
   }
@@ -44,13 +69,15 @@
     $('modalTitle').textContent=income?'Registrar venta':'Agregar gasto';
     $('saveMovement').textContent=income?'Guardar ingreso':'Guardar gasto';
     $('productField').hidden=!income;
-    $('productName').value='';
+    $('saleQuantity').value='1';
+    fillProductOptions();
     $('entryDate').value=localDate();
     $('amount').value='';
+    $('amount').readOnly=income;
     $('note').value='';
     $('formFeedback').textContent='';
     $('movementModal').hidden=false;
-    $('amount').focus();
+    if(!income)$('amount').focus();
     $('dropdownMenu').classList.remove('open');
     $('menuToggle').setAttribute('aria-expanded','false');
   }
@@ -60,6 +87,12 @@
     $('movementForm').reset();
   }
 
+  $('openCatalog').addEventListener('click',()=>{$('catalogModal').hidden=false;$('dropdownMenu').classList.remove('open');renderCatalog();$('newProductName').focus();});
+  $('closeCatalog').addEventListener('click',()=>$('catalogModal').hidden=true);
+  $('catalogModal').addEventListener('click',event=>{if(event.target===$('catalogModal'))$('catalogModal').hidden=true;});
+  $('productForm').addEventListener('submit',event=>{event.preventDefault();const name=$('newProductName').value.trim();const price=Number($('newProductPrice').value);if(!name||!Number.isFinite(price)||price<=0)return;state.products.push({id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name,price:Math.round(price*100)/100});saveState();$('productForm').reset();renderCatalog();fillProductOptions();showToast('Producto agregado a la lista.');});
+  $('saleProduct').addEventListener('change',updateSaleAmount);
+  $('saleQuantity').addEventListener('input',updateSaleAmount);
   $('menuToggle').addEventListener('click',()=>{
     const open=$('dropdownMenu').classList.toggle('open');
     $('menuToggle').setAttribute('aria-expanded',String(open));
@@ -82,8 +115,9 @@
     const amount=Number($('amount').value),date=$('entryDate').value;
     if(!Number.isFinite(amount)||amount<=0){$('formFeedback').textContent='Ingresá un importe mayor a cero.';return;}
     if(!date){$('formFeedback').textContent='Elegí una fecha válida.';return;}
+    if(currentType==='income'&&!state.products.some(p=>p.id===$('saleProduct').value)){$('formFeedback').textContent='Primero seleccioná un producto de la lista.';return;}
     const id=window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
-    state.entries.push({id,type:currentType,amount:Math.round(amount*100)/100,product:currentType==='income'?$('productName').value.trim():'',note:$('note').value.trim(),date,createdAt:new Date().toISOString()});
+    state.entries.push({id,type:currentType,amount:Math.round(amount*100)/100,product:currentType==='income'?(state.products.find(p=>p.id===$('saleProduct').value)?.name||''):'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,note:$('note').value.trim(),date,createdAt:new Date().toISOString()});
     saveState();closeForm();render();
     showToast((currentType==='income'?'Ingreso':'Gasto')+' registrado correctamente.');
   });
