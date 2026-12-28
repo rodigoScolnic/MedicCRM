@@ -73,18 +73,24 @@
     });
     const daySales=grouped[selectedSalesDate]||[];
     list.replaceChildren();
+    const tableWrap=document.createElement('div');tableWrap.className='daily-table-wrap';
+    const table=document.createElement('table');table.className='daily-sales-table';
+    const thead=document.createElement('thead');const headRow=document.createElement('tr');
+    ['Producto','Precio','Detalle'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
+    thead.append(headRow);table.append(thead);
+    const tbody=document.createElement('tbody');
     if(!daySales.length){
-      const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='No hay ventas registradas para este día.';
-      list.append(empty);
+      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=3;cell.className='daily-table-empty';cell.textContent='No hay ventas registradas para este día.';row.append(cell);tbody.append(row);
     } else {
       daySales.forEach(sale=>{
-        const card=document.createElement('article');card.className='daily-sale-item';
-        const product=document.createElement('strong');product.className='daily-sale-product';product.textContent=sale.product||'Venta';
-        const price=document.createElement('p');price.className='daily-sale-price';price.textContent='Precio: '+money(sale.amount);
-        const detail=document.createElement('p');detail.className='daily-sale-note';detail.textContent='Detalle: '+(sale.note||'Sin detalle');
-        card.append(product,price,detail);list.append(card);
+        const row=document.createElement('tr');
+        const product=document.createElement('td');product.className='daily-table-product';product.textContent=sale.product||'Venta';
+        const price=document.createElement('td');price.className='daily-table-price';price.textContent=money(sale.amount);
+        const detail=document.createElement('td');detail.className='daily-table-detail';detail.textContent=sale.note||'—';
+        row.append(product,price,detail);tbody.append(row);
       });
     }
+    table.append(tbody);tableWrap.append(table);list.append(tableWrap);
     const total=daySales.reduce((sum,sale)=>sum+Number(sale.amount),0);
     const footer=document.createElement('div');footer.className='daily-sales-footer';
     const label=document.createElement('strong');label.textContent='TOTAL DEL DÍA';
@@ -147,6 +153,7 @@
     $('navDailySales').classList.toggle('active',sales);
     if(sales)renderDailySales();
   }
+  $('goToday').addEventListener('click',()=>{selectedSalesDate=localDate();renderDailySales();});
   $('navHome').addEventListener('click',()=>navigate('home'));
   $('navDailySales').addEventListener('click',()=>navigate('sales'));
   window.addEventListener('hashchange',()=>showRoute(location.hash==='#ventas'?'sales':'home'));
