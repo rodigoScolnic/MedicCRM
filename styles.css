@@ -273,7 +273,7 @@ button,input,select{font:inherit}
 .chart-legend{display:flex;gap:18px;margin:20px 0 8px;color:#687888;font-size:11px;font-weight:700}
 .chart-legend span{display:flex;align-items:center;gap:7px}
 .chart-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.legend-income{background:#20a783}.legend-expense{background:#df8172}
+.legend-income{background:#20a783}.legend-expense{background:#e05252}
 .chart-scroll{width:100%;overflow-x:auto}
 .chart-scroll svg{display:block;width:100%;min-width:650px;height:auto;overflow:visible}
 .chart-empty{margin:0;padding:0 0 10px;text-align:center;color:var(--muted);font-size:12px}
@@ -294,3 +294,6 @@ button,input,select{font:inherit}
 .chart-filter-field select{height:40px;padding:0 12px;border:1px solid #dfe7eb;border-radius:8px;background:#fff;color:var(--ink);font-size:12px;font-weight:700}
 .chart-filter-field[hidden]{display:none}
 @media(max-width:480px){.chart-filters{display:grid;grid-template-columns:1fr 1fr}.chart-filter-field:first-child{grid-column:1/-1}}
+
+.chart-secondary-panel{margin-top:16px}
+.chart-panel-title{margin:0;color:var(--ink);font:800 16px Manrope,sans-serif}
