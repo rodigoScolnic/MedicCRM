@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=18">
-  <script src="app.js?v=20" defer></script>
+  <script src="app.js?v=21" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -23,6 +23,7 @@
         <button type="button" data-open-form="expense"><span class="menu-symbol expense-symbol">−</span>Agregar gasto</button>
         <button type="button" data-open-form="income"><span class="menu-symbol income-symbol">＋</span>Agregar ingreso</button>
         <button type="button" id="openCatalog"><span class="menu-symbol income-symbol">▤</span>Productos</button>
+        <button type="button" id="openDebtors"><span class="menu-symbol expense-symbol">$</span>Deudores</button>
       </nav>
     </header>
 
@@ -80,12 +81,19 @@
         <div class="daily-title-row"><h2>Ventas por día</h2><button type="button" class="today-shortcut" id="goToday">Hoy</button></div>
         <p>Seleccioná una fecha para ver el detalle de las ventas.</p>
       </section>
-      <section class="debtors-panel" aria-label="Deudores">
+      <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
+      <section id="dailySalesList" class="daily-sales-list" aria-live="polite"></section>
+    </main>
+    <main class="debtors-page" id="debtorsPage" hidden>
+      <section class="debtors-page-intro">
+        <p class="eyebrow">CUENTAS PENDIENTES</p>
+        <h2>Deudores</h2>
+        <p>Clientes con saldo pendiente y acciones para gestionar sus pagos.</p>
+      </section>
+      <section class="debtors-panel" aria-label="Lista de deudores">
         <div class="debtors-heading"><h3>Deudores</h3><span>Saldo pendiente</span></div>
         <div id="debtorsList" class="debtors-list"></div>
       </section>
-      <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
-      <section id="dailySalesList" class="daily-sales-list" aria-live="polite"></section>
     </main>
     <main class="chart-page" id="chartPage" hidden>
       <section class="chart-page-intro">
