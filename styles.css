@@ -437,7 +437,7 @@ body{background:var(--bg);color:var(--ink)}
 /* Menú desplegable de acciones por movimiento en ventas del día */
 .daily-row-actions{min-width:64px;text-align:right}
 .movement-actions{position:relative;display:inline-flex;justify-content:flex-end}
-.movement-menu-toggle{width:34px;height:34px;display:grid;place-items:center;border:1px solid #ded2fa;border-radius:9px;background:#f8f5ff;color:#8056d9;font-size:22px;font-weight:800;line-height:1;cursor:pointer}
+.movement-menu-toggle{width:34px;height:34px;display:grid;place-items:center;border:1px solid #ded2fa;border-radius:9px;background:#f8f5ff;color:#8056d9;font-size:0;line-height:1;cursor:pointer;position:relative}\n.movement-menu-toggle::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 -7px 0 currentColor,0 7px 0 currentColor;display:block}
 .movement-menu-toggle:hover,.movement-menu-toggle[aria-expanded="true"]{background:#eee7ff;border-color:#cbb9f1}
 .movement-action-menu{position:absolute;z-index:7;top:calc(100% + 5px);right:0;min-width:154px;padding:5px;border:1px solid #e5ddf3;border-radius:10px;background:#fff;box-shadow:0 10px 28px #30204420;text-align:left}
 .movement-action-menu[hidden]{display:none}
