@@ -297,3 +297,11 @@ button,input,select{font:inherit}
 
 .chart-secondary-panel{margin-top:16px}
 .chart-panel-title{margin:0;color:var(--ink);font:800 16px Manrope,sans-serif}
+
+
+/* Pestañas para alternar entre los dos gráficos */
+.chart-tabs{display:flex;gap:8px;margin:0 0 14px;padding:5px;border:1px solid var(--line);border-radius:11px;background:#f5f7f8}
+.chart-tab{flex:1;min-height:42px;padding:9px 14px;border:0;border-radius:8px;background:transparent;color:#718091;font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.chart-tab.active{background:#fff;color:var(--teal-dark);box-shadow:0 2px 8px #203b4c12}
+.chart-panel[hidden]{display:none}
+@media(max-width:420px){.chart-tab{padding:9px 7px;font-size:11px}}
