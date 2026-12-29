@@ -99,11 +99,11 @@
     const tableWrap=document.createElement('div');tableWrap.className='daily-table-wrap';
     const table=document.createElement('table');table.className='daily-sales-table';
     const thead=document.createElement('thead');const headRow=document.createElement('tr');
-    ['Cliente / Motivo','Producto','Total','Pagado','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
+    ['Cliente / Motivo','Producto','Total','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
     thead.append(headRow);table.append(thead);
     const tbody=document.createElement('tbody');
     if(!daySales.length){
-      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
+      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
     } else {
       daySales.forEach(sale=>{
         const row=document.createElement('tr');
@@ -115,7 +115,6 @@
         const customer=document.createElement('td');customer.className='daily-table-customer';customer.textContent=sale.customer||'—';
         const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta');
         const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(sale.amount);
-        const paidCell=document.createElement('td');paidCell.textContent=isExpense?'—':money(paid);
         const actionsCell=document.createElement('td');actionsCell.className='daily-row-actions';
         const actionWrap=document.createElement('div');actionWrap.className='movement-actions';
         const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='movement-menu-toggle';menuButton.textContent='⋮';menuButton.setAttribute('aria-label','Opciones del movimiento');menuButton.setAttribute('aria-expanded','false');
@@ -156,7 +155,7 @@
           }
         });
         actionWrap.append(menuButton,actionMenu);actionsCell.append(actionWrap);
-        row.append(customer,product,price,paidCell,actionsCell);tbody.append(row);
+        row.append(customer,product,price,actionsCell);tbody.append(row);
       });
     }
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
