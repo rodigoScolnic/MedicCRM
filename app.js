@@ -54,11 +54,13 @@
   }
   function updateSaleAmount(){
     if(currentType!=='income')return;
+    const previousTotal=Number($('amount').value)||0;
+    const previousPaid=$('paidAmount').value===''?null:Number($('paidAmount').value);
     const product=state.products.find(p=>p.id===$('saleProduct').value);const quantity=Math.max(1,Number($('saleQuantity').value)||1);
-    $('amount').value=product?String(Math.round(product.price*quantity*100)/100):'';
-    const total=product?product.price*quantity:0;
+    const total=product?Math.round(product.price*quantity*100)/100:0;
+    $('amount').value=product?String(total):'';
     $('salePriceHint').textContent=product?money(product.price)+' por unidad · Total: '+money(total):'Elegí un producto para calcular el total.';
-    if(product&&!$('paidAmount').value)$('paidAmount').value=String(Math.round(total*100)/100);
+    if(product&&(previousPaid===null||(previousTotal>0&&previousPaid===previousTotal)))$('paidAmount').value=String(total);
     const paid=Number($('paidAmount').value||0);
     $('debtPreview').textContent='Saldo pendiente: '+money(Math.max(0,total-paid));
   }
@@ -170,7 +172,7 @@
     entry.paidAmount=Math.round((Number(entry.paidAmount??entry.amount)+payment)*100)/100;
     entry.lastPaymentDate=localDate();
     saveState();renderDailySales();render();
-    downloadReceipt({...entry,paidAmount:entry.paidAmount,note:(entry.note?entry.note+' · ':'')+'Pago adicional: '+money(payment)+' ('+localDate()+')'});
+    downloadReceipt({...entry,paidAmount:entry.paidAmount,paymentAmount:payment,note:(entry.note?entry.note+' · ':'')+'Pago adicional: '+money(payment)+' ('+localDate()+')'});
   }
   function setChartTab(tab){
     const balance=tab==='balance';
