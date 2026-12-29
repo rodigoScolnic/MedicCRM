@@ -148,11 +148,23 @@
     const debtors=state.entries.filter(entry=>entry.type==='income'&&Number(entry.amount)>Number(entry.paidAmount??entry.amount));
     if(!debtors.length){const empty=document.createElement('p');empty.className='debtors-empty';empty.textContent='No hay saldos pendientes.';list.append(empty);return;}
     debtors.sort((a,b)=>a.date.localeCompare(b.date)).forEach(entry=>{
-      const item=document.createElement('div');item.className='debtor-item';
-      const info=document.createElement('div');const name=document.createElement('strong');name.textContent=entry.customer||'Cliente sin nombre';
-      const detail=document.createElement('small');detail.textContent=(entry.product||'Venta')+' · '+entry.date+' · '+money(entry.paidAmount??entry.amount)+' de '+money(entry.amount)+' abonado';
-      info.append(name,detail);const balance=document.createElement('b');balance.textContent=money(Number(entry.amount)-Number(entry.paidAmount??entry.amount));
-      item.append(info,balance);list.append(item);
+      const item=document.createElement('article');item.className='debtor-item';
+      const info=document.createElement('div');info.className='debtor-info';
+      const name=document.createElement('strong');name.textContent=entry.customer||'Cliente sin nombre';
+      const detail=document.createElement('small');detail.textContent=(entry.product||'Venta')+' · '+entry.date+' · Abonado '+money(entry.paidAmount??entry.amount)+' de '+money(entry.amount);
+      const balance=document.createElement('b');balance.className='debtor-balance';balance.textContent=money(Number(entry.amount)-Number(entry.paidAmount??entry.amount));
+      info.append(name,detail);
+      const actions=document.createElement('div');actions.className='debtor-actions';
+      const receipt=document.createElement('button');receipt.type='button';receipt.className='receipt-button';receipt.textContent='Comprobante';receipt.addEventListener('click',()=>downloadReceipt(entry));
+      const payment=document.createElement('button');payment.type='button';payment.className='payment-button';payment.textContent='Registrar pago';payment.addEventListener('click',()=>registerPayment(entry));
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>openEditMovement(entry));
+      const remove=document.createElement('button');remove.type='button';remove.className='delete-movement';remove.textContent='Borrar';remove.addEventListener('click',()=>{
+        if(!confirm('¿Eliminar esta venta? Esta acción no se puede deshacer.'))return;
+        state.entries=state.entries.filter(item=>item.id!==entry.id);saveState();render();renderDailySales();renderDebtors();showToast('Venta eliminada.');
+      });
+      actions.append(receipt,payment,edit,remove);
+      const top=document.createElement('div');top.className='debtor-top';top.append(info,balance);
+      item.append(top,actions);list.append(item);
     });
   }
   function downloadReceipt(entry){
@@ -171,7 +183,7 @@
     if(!Number.isFinite(payment)||payment<=0||payment>balance){alert('Ingresá un monto mayor a cero y no superior al saldo pendiente.');return;}
     entry.paidAmount=Math.round((Number(entry.paidAmount??entry.amount)+payment)*100)/100;
     entry.lastPaymentDate=localDate();
-    saveState();renderDailySales();render();
+    saveState();renderDailySales();render();renderDebtors();
     downloadReceipt({...entry,paidAmount:entry.paidAmount,paymentAmount:payment});
   }
   function setChartTab(tab){
@@ -353,7 +365,7 @@
   }
 
   function navigate(route){
-    const target=route==='sales'?'#ventas':route==='products'?'#productos':route==='chart'?'#grafico':'#inicio';
+    const target=route==='sales'?'#ventas':route==='products'?'#productos':route==='chart'?'#grafico':route==='debtors'?'#deudores':'#inicio';
     if(location.hash===target)showRoute(route);else location.hash=target;
   }
   function showRoute(route){
@@ -361,10 +373,12 @@
     const sales=route==='sales';
     const products=route==='products';
     const chart=route==='chart';
-    $('dashboardPage').hidden=sales||products||chart;
+    const debtors=route==='debtors';
+    $('dashboardPage').hidden=sales||products||chart||debtors;
     $('dailySalesPage').hidden=!sales;
     $('productsPage').hidden=!products;
     $('chartPage').hidden=!chart;
+    $('debtorsPage').hidden=!debtors;
     $('navHome').classList.toggle('active',!sales&&!products&&!chart);
     $('navDailySales').classList.toggle('active',sales);
     $('navProducts').classList.toggle('active',products);
@@ -372,11 +386,12 @@
     if(sales)renderDailySales();
     if(products)renderCatalog();
     if(chart)renderChart();
+    if(debtors)renderDebtors();
   }
   $('goToday').addEventListener('click',()=>{selectedSalesDate=localDate();renderDailySales();});
   $('navHome').addEventListener('click',()=>navigate('home'));
   $('navDailySales').addEventListener('click',()=>navigate('sales'));
-  window.addEventListener('hashchange',()=>showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':'home'));
+  window.addEventListener('hashchange',()=>showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':location.hash==='#deudores'?'debtors':'home'));
   $('navProducts').addEventListener('click',()=>navigate('products'));
   $('navChart').addEventListener('click',()=>navigate('chart'));
   const chartYears=$('chartYear');
@@ -390,6 +405,7 @@
   $('chartYear').addEventListener('change',renderChart);
   $('chartMonth').addEventListener('change',renderChart);
   $('openCatalog').addEventListener('click',()=>{navigate('products');$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');});
+  $('openDebtors').addEventListener('click',()=>{navigate('debtors');$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');});
   $('productForm').addEventListener('submit',event=>{event.preventDefault();const name=$('newProductName').value.trim();const price=Number($('newProductPrice').value);if(!name||!Number.isFinite(price)||price<=0)return;state.products.push({id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name,price:Math.round(price*100)/100});saveState();$('productForm').reset();renderCatalog();fillProductOptions();showToast('Producto agregado a la lista.');});
   $('productEditForm').addEventListener('submit',event=>{
     event.preventDefault();
@@ -449,7 +465,7 @@
       if(!existing){$('formFeedback').textContent='No se encontró el movimiento para editar.';return;}
       Object.assign(existing,movement);
       selectedSalesDate=date;
-      saveState();closeForm();render();renderDailySales();
+      saveState();closeForm();render();renderDailySales();renderDebtors();
       showToast('Cambios guardados correctamente.');
     }else{
       const id=window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
