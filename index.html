@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=14">
-  <script src="app.js?v=15" defer></script>
+  <script src="app.js?v=16" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -83,6 +83,24 @@
       <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
       <section id="dailySalesList" class="daily-sales-list" aria-live="polite"></section>
     </main>
+    <main class="chart-page" id="chartPage" hidden>
+      <section class="chart-page-intro">
+        <p class="eyebrow">ANÁLISIS</p>
+        <h2>Gráfico de movimientos</h2>
+        <p>Comparación mensual de ingresos y gastos registrados.</p>
+      </section>
+      <section class="chart-panel">
+        <div class="chart-toolbar"><label for="chartYear">Año</label><select id="chartYear"></select></div>
+        <div class="chart-legend"><span><i class="legend-income"></i>Ingresos</span><span><i class="legend-expense"></i>Gastos</span></div>
+        <div class="chart-scroll"><svg id="monthlyChart" viewBox="0 0 900 360" role="img" aria-label="Gráfico mensual de ingresos y gastos"></svg></div>
+        <p class="chart-empty" id="chartEmpty" hidden>No hay movimientos registrados para este año.</p>
+      </section>
+      <section class="chart-totals">
+        <article><span>Ingresos del año</span><strong id="chartIncomeTotal">$ 0</strong></article>
+        <article><span>Gastos del año</span><strong id="chartExpenseTotal">$ 0</strong></article>
+        <article><span>Balance neto</span><strong id="chartBalanceTotal">$ 0</strong></article>
+      </section>
+    </main>
     <main class="products-page" id="productsPage" hidden>
       <section class="products-page-intro">
         <p class="eyebrow">ADMINISTRAR PRODUCTOS</p>
@@ -108,6 +126,7 @@
       <button type="button" class="bottom-nav-item active" id="navHome"><span>⌂</span>Inicio</button>
       <button type="button" class="bottom-nav-item" id="navDailySales"><span>▤</span>Ventas por día</button>
       <button type="button" class="bottom-nav-item" id="navProducts"><span>＋</span>Productos</button>
+      <button type="button" class="bottom-nav-item" id="navChart"><span>▥</span>Gráfico</button>
     </footer>
   </div>
 
