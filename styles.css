@@ -447,3 +447,9 @@ body{background:var(--bg);color:var(--ink)}
 .movement-action-menu button.payment-button{color:#16815f}
 .movement-action-menu button.delete-movement{color:#c65358}
 @media(max-width:520px){.daily-row-actions{min-width:55px}.movement-menu-toggle{width:32px;height:32px}}
+
+/* Más espacio para el nombre en la tabla de ventas del día */
+.daily-sales-table .daily-table-customer{width:38%;min-width:190px;font-weight:700;overflow-wrap:anywhere}
+.daily-sales-table .daily-table-product{width:30%;min-width:125px}
+.daily-sales-table .daily-row-actions{width:64px}
+@media(max-width:520px){.daily-sales-table .daily-table-customer{min-width:150px;width:40%}.daily-sales-table .daily-table-product{min-width:105px}}
