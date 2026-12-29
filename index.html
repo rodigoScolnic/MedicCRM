@@ -83,27 +83,26 @@
       <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
       <section id="dailySalesList" class="daily-sales-list" aria-live="polite"></section>
     </main>
-  <main class="products-page" id="productsPage" hidden>
-    <section class="products-page-intro">
-      <p class="eyebrow">ADMINISTRAR PRODUCTOS</p>
-      <h2 id="catalogTitle">Productos</h2>
-      <p>Consultá, editá o eliminá los productos de tu lista.</p>
-    </section>
-    <section class="products-panel">
-      <h3>Agregar producto</h3>
-      <form id="productForm" class="product-form">
-        <div class="product-form-fields">
-          <div><label for="newProductName">Nombre del producto o servicio</label><input id="newProductName" type="text" maxlength="120" placeholder="Ej. Consulta médica" required></div>
-          <div><label for="newProductPrice">Precio</label><div class="amount-input"><span>$</span><input id="newProductPrice" type="number" min="1" step="0.01" placeholder="0" required inputmode="decimal"></div></div>
-        </div>
-        <button class="primary-button" type="submit">＋ Agregar producto</button>
-      </form>
-    </section>
-    <section class="products-panel">
-      <div class="products-list-heading"><h3>Todos los productos</h3><span id="productCount"></span></div>
-      <div id="catalogList" class="catalog-list"></div>
-    </section>
-  </main>
+    <main class="products-page" id="productsPage" hidden>
+      <section class="products-page-intro">
+        <p class="eyebrow">ADMINISTRAR PRODUCTOS</p>
+        <h2 id="catalogTitle">Productos</h2>
+        <p>Consultá, editá o eliminá los productos de tu lista.</p>
+      </section>
+      <section class="products-panel">
+        <form id="productForm" class="product-form">
+          <div class="product-form-fields">
+            <input id="newProductName" type="text" maxlength="120" placeholder="Ej. Consulta médica" aria-label="Nombre del producto o servicio" required>
+            <div class="amount-input"><span>$</span><input id="newProductPrice" type="number" min="1" step="0.01" placeholder="Ej. 15000" aria-label="Precio" required inputmode="decimal"></div>
+          </div>
+          <button class="product-form-submit-hidden" type="submit" aria-label="Guardar producto" tabindex="-1"></button>
+        </form>
+      </section>
+      <section class="products-panel">
+        <div class="products-list-heading"><h3>Todos los productos</h3><span id="productCount"></span></div>
+        <div id="catalogList" class="catalog-list"></div>
+      </section>
+    </main>
 
     <footer class="bottom-nav" aria-label="Navegación principal">
       <button type="button" class="bottom-nav-item active" id="navHome"><span>⌂</span>Inicio</button>
