@@ -118,17 +118,30 @@
         const paidCell=document.createElement('td');paidCell.textContent=isExpense?'—':money(paid);
         const debtCell=document.createElement('td');debtCell.textContent=isExpense?'—':money(debt);if(debt>0)debtCell.className='daily-table-price';
         const actionsCell=document.createElement('td');actionsCell.className='daily-row-actions';
+        const actionWrap=document.createElement('div');actionWrap.className='movement-actions';
+        const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='movement-menu-toggle';menuButton.textContent='⋮';menuButton.setAttribute('aria-label','Opciones del movimiento');menuButton.setAttribute('aria-expanded','false');
+        const actionMenu=document.createElement('div');actionMenu.className='movement-action-menu';actionMenu.hidden=true;
+        const addAction=(label,className,handler)=>{
+          const button=document.createElement('button');button.type='button';button.className=className||'';button.textContent=label;
+          button.addEventListener('click',()=>{actionMenu.hidden=true;menuButton.setAttribute('aria-expanded','false');handler();});
+          actionMenu.append(button);
+        };
         if(!isExpense){
-          const receiptButton=document.createElement('button');receiptButton.type='button';receiptButton.className='receipt-button';receiptButton.textContent='Comprobante';receiptButton.addEventListener('click',()=>downloadReceipt(sale));
-          actionsCell.append(receiptButton);
-          if(debt>0){const paymentButton=document.createElement('button');paymentButton.type='button';paymentButton.className='payment-button';paymentButton.textContent='Registrar pago';paymentButton.addEventListener('click',()=>registerPayment(sale));actionsCell.append(paymentButton);}
+          addAction('Comprobante','receipt-button',()=>downloadReceipt(sale));
+          if(debt>0)addAction('Registrar pago','payment-button',()=>registerPayment(sale));
         }
-        const editButton=document.createElement('button');editButton.type='button';editButton.textContent='Editar';editButton.addEventListener('click',()=>openEditMovement(sale));
-        const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='delete-movement';deleteButton.textContent='Borrar';deleteButton.addEventListener('click',()=>{
+        addAction('Editar','',()=>openEditMovement(sale));
+        addAction('Borrar','delete-movement',()=>{
           if(!confirm('¿Eliminar este movimiento? Esta acción no se puede deshacer.'))return;
           state.entries=state.entries.filter(entry=>entry.id!==sale.id);saveState();render();renderDailySales();showToast('Movimiento eliminado.');
         });
-        actionsCell.append(editButton,deleteButton);
+        menuButton.addEventListener('click',()=>{
+          const shouldOpen=actionMenu.hidden;
+          list.querySelectorAll('.movement-action-menu').forEach(menu=>menu.hidden=true);
+          list.querySelectorAll('.movement-menu-toggle').forEach(button=>button.setAttribute('aria-expanded','false'));
+          actionMenu.hidden=!shouldOpen;menuButton.setAttribute('aria-expanded',String(shouldOpen));
+        });
+        actionWrap.append(menuButton,actionMenu);actionsCell.append(actionWrap);
         row.append(customer,product,price,paidCell,debtCell,actionsCell);tbody.append(row);
       });
     }
