@@ -161,7 +161,7 @@
       });
     }
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
-    const incomeTotal=daySales.filter(item=>item.type!=='expense').reduce((sum,item)=>sum+Number(item.amount),0);
+    const incomeTotal=daySales.filter(item=>item.type!=='expense').reduce((sum,item)=>sum+Number(item.paidAmount??item.totalAmount??item.amount),0);
     const expenseTotal=daySales.filter(item=>item.type==='expense').reduce((sum,item)=>sum+Number(item.amount),0);
     const footer=document.createElement('div');footer.className='daily-sales-footer';
     const label=document.createElement('strong');label.textContent='TOTAL';
