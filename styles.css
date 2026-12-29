@@ -285,3 +285,12 @@ button,input,select{font:inherit}
 #chartBalanceTotal{color:var(--navy)}
 #chartBalanceTotal.negative{color:var(--red)}
 @media(max-width:700px){.chart-page{padding:35px 17px 105px}.chart-panel{padding:17px 13px}.chart-totals{grid-template-columns:1fr;gap:9px}.chart-totals article{padding:14px 16px;grid-template-columns:1fr auto;align-items:center}.chart-totals article strong{text-align:right}}
+
+
+/* Filtros de período del gráfico */
+.chart-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.chart-filter-field{display:grid;gap:6px;min-width:130px}
+.chart-filter-field label{color:#506174;font-size:11px;font-weight:700}
+.chart-filter-field select{height:40px;padding:0 12px;border:1px solid #dfe7eb;border-radius:8px;background:#fff;color:var(--ink);font-size:12px;font-weight:700}
+.chart-filter-field[hidden]{display:none}
+@media(max-width:480px){.chart-filters{display:grid;grid-template-columns:1fr 1fr}.chart-filter-field:first-child{grid-column:1/-1}}
