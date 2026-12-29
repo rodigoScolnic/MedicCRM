@@ -125,6 +125,15 @@
     const active=tabs.querySelector('.daily-date-tab.active');
     active?.scrollIntoView({block:'nearest',inline:'center'});
   }
+  function setChartTab(tab){
+    const balance=tab==='balance';
+    $('monthlyChart').closest('.chart-panel').hidden=!balance;
+    $('incomeExpensePanel').hidden=balance;
+    $('chartTabBalance').classList.toggle('active',balance);
+    $('chartTabIncomeExpense').classList.toggle('active',!balance);
+    $('chartTabBalance').setAttribute('aria-pressed',String(balance));
+    $('chartTabIncomeExpense').setAttribute('aria-pressed',String(!balance));
+  }
   function renderChart(){
     const mode=$('chartPeriod').value;
     const year=Number($('chartYear').value)||new Date().getFullYear();
@@ -318,6 +327,8 @@
   years.forEach(year=>chartYears.add(new Option(String(year),String(year))));
   chartYears.value=String(new Date().getFullYear());
   $('chartMonth').value=String(new Date().getMonth());
+  $('chartTabBalance').addEventListener('click',()=>setChartTab('balance'));
+  $('chartTabIncomeExpense').addEventListener('click',()=>setChartTab('incomeExpense'));
   $('chartPeriod').addEventListener('change',renderChart);
   $('chartYear').addEventListener('change',renderChart);
   $('chartMonth').addEventListener('change',renderChart);
