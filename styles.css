@@ -460,3 +460,20 @@ body{background:var(--bg);color:var(--ink)}
 .daily-sales-table .movement-actions{display:flex;width:100%;justify-content:center;align-items:flex-start}
 .daily-sales-table .movement-menu-toggle{display:flex;align-items:center;justify-content:center;margin:0 auto;padding:0;transform:translateY(-10px)}
 .daily-sales-table .movement-menu-toggle::before{position:relative;left:0;top:0;transform:none}
+
+
+/* Menú de opciones compacto en la tabla de deudores */
+.debtors-table .debtor-table-actions{width:64px;min-width:64px;padding-left:8px;padding-right:8px;text-align:center;vertical-align:top}
+.debtors-table .debtor-table-actions .movement-actions{display:flex;width:100%;justify-content:center;align-items:flex-start}
+.debtors-table .debtor-table-actions .movement-menu-toggle{display:flex;align-items:center;justify-content:center;margin:0 auto;padding:0;transform:translateY(-2px)}
+.debtors-table .debtor-table-actions .movement-menu-toggle::before{position:relative;left:0;top:0;transform:none}
+
+/* Selector de fechas y acceso a hoy en una misma línea */
+.daily-date-toolbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.daily-date-toolbar .daily-date-tabs{flex:1;min-width:0;margin:0;padding:5px 1px 10px}
+.daily-date-toolbar .today-shortcut{flex:0 0 auto;margin:0;align-self:center}
+@media(max-width:520px){
+  .daily-date-toolbar{gap:7px}
+  .daily-date-toolbar .daily-date-tabs{gap:6px;padding-bottom:9px}
+  .daily-date-toolbar .today-shortcut{padding:8px 10px}
+}
