@@ -413,7 +413,6 @@
   $('chartPeriod').addEventListener('change',renderChart);
   $('chartYear').addEventListener('change',renderChart);
   $('chartMonth').addEventListener('change',renderChart);
-  $('openCatalog').addEventListener('click',()=>{navigate('products');$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');});
   $('openDebtors').addEventListener('click',()=>{navigate('debtors');$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');});
   $('productForm').addEventListener('submit',event=>{event.preventDefault();const name=$('newProductName').value.trim();const price=Number($('newProductPrice').value);if(!name||!Number.isFinite(price)||price<=0)return;state.products.push({id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name,price:Math.round(price*100)/100});saveState();$('productForm').reset();renderCatalog();fillProductOptions();showToast('Producto agregado a la lista.');});
   $('productEditForm').addEventListener('submit',event=>{
@@ -450,6 +449,7 @@
     if(button)openForm(button.dataset.openForm);
   });
   $('registerSale').addEventListener('click',()=>openForm('income'));
+  $('registerExpense').addEventListener('click',()=>openForm('expense'));
   $('closeModal').addEventListener('click',closeForm);
   $('movementModal').addEventListener('click',event=>{if(event.target===$('movementModal'))closeForm();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeForm();$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');}});
