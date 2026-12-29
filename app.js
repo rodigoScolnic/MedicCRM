@@ -195,6 +195,27 @@
       const showLabel=mode!=='day'||points.length<=16||index%2===0||index===points.length-1;
       if(showLabel)label(cx,top+plotHeight+27,item.label,{fill:'#687888','font-size':mode==='year'?10:11,'text-anchor':'middle'});
     });
+    const bars=$('incomeExpenseChart');bars.replaceChildren();
+    const barMax=Math.max(1,...points.flatMap(item=>[item.income,item.expense]));
+    const barMagnitude=Math.pow(10,Math.floor(Math.log10(barMax)));
+    const barTop=Math.ceil(barMax/(barMagnitude/2))*(barMagnitude/2)||1;
+    const barY=value=>top+plotHeight-(value/barTop)*plotHeight;
+    const makeBar=(tag,attrs,value)=>{const node=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,attr])=>node.setAttribute(key,String(attr)));if(value!==undefined)node.textContent=value;bars.append(node);return node;};
+    for(let i=0;i<=4;i++){
+      const value=barTop*i/4,position=barY(value);
+      makeBar('line',{x1:left,y1:position,x2:width-right,y2:position,stroke:'#e8edf0','stroke-width':1});
+      makeBar('text',{x:left-10,y:position+4,fill:'#8794a2','font-size':11,'text-anchor':'end'},money(value));
+    }
+    const barGroupWidth=plotWidth/points.length;
+    const barWidth=Math.max(2,Math.min(mode==='day'?9:18,barGroupWidth*.28));
+    points.forEach((item,index)=>{
+      const center=left+barGroupWidth*(index+.5);
+      const incomeHeight=item.income/barTop*plotHeight,expenseHeight=item.expense/barTop*plotHeight;
+      makeBar('rect',{x:center-barWidth-1,y:barY(item.income),width:barWidth,height:Math.max(item.income?2:0,incomeHeight),rx:3,fill:'#20a783'});
+      makeBar('rect',{x:center+1,y:barY(item.expense),width:barWidth,height:Math.max(item.expense?2:0,expenseHeight),rx:3,fill:'#e05252'});
+      const showLabel=mode!=='day'||points.length<=16||index%2===0||index===points.length-1;
+      if(showLabel)makeBar('text',{x:center,y:top+plotHeight+27,fill:'#687888','font-size':mode==='year'?10:11,'text-anchor':'middle'},item.label);
+    });
     $('chartEmpty').hidden=points.some(item=>item.income||item.expense);
     $('chartEmpty').textContent='No hay movimientos registrados para este período.';
   }
