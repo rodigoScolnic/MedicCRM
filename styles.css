@@ -221,3 +221,10 @@ button,input,select{font:inherit}
 .products-page .catalog-card{box-shadow:0 5px 18px #203b4c12}
 .products-page .catalog-card:hover{box-shadow:0 9px 23px #203b4c18}
 @media(max-width:520px){.products-page .product-form-fields{grid-template-columns:1fr}}
+
+
+/* Borde lila suave para los campos de alta de producto */
+.products-page .product-form-fields>input,
+.products-page .product-form-fields .amount-input{border:1px solid #e3dafa}
+.products-page .product-form-fields>input:focus,
+.products-page .product-form-fields .amount-input:focus-within{border-color:#c9b8ef;box-shadow:0 0 0 3px #c9b8ef26}
