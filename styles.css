@@ -455,8 +455,8 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:520px){.daily-sales-table .daily-table-customer{min-width:150px;width:40%}.daily-sales-table .daily-table-product{min-width:105px}}
 
 
-/* Centrado del botón y del icono de tres puntos */
-.daily-sales-table .daily-row-actions{text-align:center!important;vertical-align:middle}
-.daily-sales-table .movement-actions{display:flex;width:100%;justify-content:center;align-items:center}
-.daily-sales-table .movement-menu-toggle{display:flex;align-items:center;justify-content:center;margin:0 auto;padding:0}
-.daily-sales-table .movement-menu-toggle::before{position:relative;left:0;top:0;transform:translateY(0)}
+/* Alinear el icono de opciones con la primera línea del texto */
+.daily-sales-table .daily-row-actions{text-align:center!important;vertical-align:top!important}
+.daily-sales-table .movement-actions{display:flex;width:100%;justify-content:center;align-items:flex-start}
+.daily-sales-table .movement-menu-toggle{display:flex;align-items:center;justify-content:center;margin:0 auto;padding:0;transform:translateY(-10px)}
+.daily-sales-table .movement-menu-toggle::before{position:relative;left:0;top:0;transform:none}
