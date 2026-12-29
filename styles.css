@@ -305,3 +305,62 @@ button,input,select{font:inherit}
 .chart-tab.active{background:#fff;color:var(--teal-dark);box-shadow:0 2px 8px #203b4c12}
 .chart-panel[hidden]{display:none}
 @media(max-width:420px){.chart-tab{padding:9px 7px;font-size:11px}}
+
+
+/* Nueva identidad visual: amarillo Mercado Libre + lila */
+:root{
+  --navy:#29233d;
+  --navy-soft:#40365c;
+  --teal:#a78bfa;
+  --teal-dark:#8056d9;
+  --ink:#302a40;
+  --muted:#898397;
+  --line:#ebe7f3;
+  --bg:#faf9fd;
+  --red:#d95f62;
+  --green:#159b78;
+}
+body{background:var(--bg);color:var(--ink)}
+.topbar{background:#ffe600;box-shadow:0 5px 22px #6c5b0018}
+.brand-title{color:#29233d}
+.menu-toggle{border-color:#29233d30;background:#29233d0b}
+.menu-toggle span{background:#29233d}
+.dropdown-menu button:hover{background:#f4f0ff}
+.eyebrow{color:#8056d9}
+.panel,.products-panel,.chart-panel,.daily-table-wrap{border-color:#ebe7f3}
+.sales-icon{background:#f1ebff;color:#8056d9}
+.balance-icon{background:#fff8c7;color:#6f5d00}
+.primary-button{
+  background:linear-gradient(105deg,#ffe600,#f5d900);
+  color:#29233d;
+  box-shadow:0 7px 16px #b39b002b;
+}
+.primary-button:hover{box-shadow:0 10px 20px #b39b0038}
+.amount-input:focus-within,.modal input:focus,.modal select:focus,
+.modal textarea:focus,.product-edit-modal form>input:focus,
+#saleQuantity:focus,.sale-product-row select:focus,
+.sale-quantity-choice input:focus{
+  border-color:#a78bfa;
+  box-shadow:0 0 0 3px #a78bfa24;
+}
+.amount-input span{color:#8056d9}
+.modal-submit{color:#29233d}
+.toast{background:#29233d}
+.bottom-nav-item.active{color:#8056d9}
+.daily-sales-footer{background:#f2edff;color:#40365c}
+.daily-sales-footer strong:last-child{color:#8056d9}
+.daily-date-tab.active{border-color:#8056d9;background:#8056d9;box-shadow:0 5px 13px #8056d930}
+.today-shortcut{border-color:#ded2fa;background:#f3efff;color:#8056d9}
+.today-shortcut:hover{background:#eae2ff}
+.daily-total-line.net-total strong{color:#8056d9}
+.daily-sales-table th{background:#f5f1ff;color:#625879}
+.products-page .products-list-heading span{background:#f1ebff;color:#8056d9}
+.products-page .catalog-card .catalog-actions button{border-color:#e4def1}
+.products-page .catalog-card .catalog-actions button.delete-product{border-color:#f1d9d5;background:#fff8f6;color:var(--red)}
+.products-page #productForm #newProductName,
+.products-page #productForm .product-form-fields .amount-input{border-color:#ded2fa!important}
+.products-page #productForm #newProductName:focus,
+.products-page #productForm .product-form-fields .amount-input:focus-within{border-color:#a78bfa!important;box-shadow:0 0 0 3px #a78bfa24!important}
+.chart-filter-field select:focus,.chart-toolbar select:focus,.daily-sales-select:focus{outline:0;border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa24}
+.chart-tabs{background:#f3effb;border-color:#e8e1f4}
+.chart-tab.active{color:#8056d9;box-shadow:0 2px 8px #8056d920}
