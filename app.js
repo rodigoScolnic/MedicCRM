@@ -438,11 +438,11 @@
     $('saleQuantity').value=String(entry.quantity||1);
     $('saleCustomer').value=entry.customer||'';
     $('paidAmount').value=income?String(entry.paidAmount??entry.amount):'';
-    $('debtPreview').textContent=income?'Saldo pendiente: '+money(Math.max(0,Number(entry.amount)-Number(entry.paidAmount??entry.amount))):'';
+    $('debtPreview').textContent=income?'Saldo pendiente: '+money(Math.max(0,Number(entry.totalAmount??entry.amount)-Number(entry.paidAmount??entry.totalAmount??entry.amount))):'';
     fillProductOptions();
     $('saleProduct').value=income?(state.products.find(p=>p.name===entry.product)?.id||''):'';
     $('entryDate').value=entry.date||localDate();
-    $('amount').value=String(entry.amount);
+    $('amount').value=String(entry.totalAmount??entry.amount);
     $('amount').readOnly=false;
     if(income){
       const product=state.products.find(p=>p.id===$('saleProduct').value);
