@@ -147,14 +147,23 @@
     list.replaceChildren();
     const debtors=state.entries.filter(entry=>entry.type==='income'&&Number(entry.amount)>Number(entry.paidAmount??entry.amount));
     if(!debtors.length){const empty=document.createElement('p');empty.className='debtors-empty';empty.textContent='No hay saldos pendientes.';list.append(empty);return;}
-    debtors.sort((a,b)=>a.date.localeCompare(b.date)).forEach(entry=>{
-      const item=document.createElement('article');item.className='debtor-item';
-      const info=document.createElement('div');info.className='debtor-info';
-      const name=document.createElement('strong');name.textContent=entry.customer||'Cliente sin nombre';
-      const detail=document.createElement('small');detail.textContent=(entry.product||'Venta')+' · '+entry.date+' · Abonado '+money(entry.paidAmount??entry.amount)+' de '+money(entry.amount);
-      const balance=document.createElement('b');balance.className='debtor-balance';balance.textContent=money(Number(entry.amount)-Number(entry.paidAmount??entry.amount));
-      info.append(name,detail);
-      const actions=document.createElement('div');actions.className='debtor-actions';
+    debtors.sort((a,b)=>a.date.localeCompare(b.date));
+    const wrap=document.createElement('div');wrap.className='debtors-table-wrap';
+    const table=document.createElement('table');table.className='debtors-table';
+    const thead=document.createElement('thead');const head=document.createElement('tr');
+    ['Cliente','Producto','Fecha','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.append(th);});
+    thead.append(head);table.append(thead);
+    const tbody=document.createElement('tbody');
+    debtors.forEach(entry=>{
+      const row=document.createElement('tr');
+      const paid=Number(entry.paidAmount??entry.amount),balance=Math.max(0,Number(entry.amount)-paid);
+      const customer=document.createElement('td');customer.textContent=entry.customer||'Cliente sin nombre';
+      const product=document.createElement('td');product.textContent=(entry.product||'Venta')+(Number(entry.quantity||1)>1?' × '+Number(entry.quantity):'');
+      const date=document.createElement('td');date.textContent=entry.date||'—';
+      const total=document.createElement('td');total.textContent=money(entry.amount);
+      const paidCell=document.createElement('td');paidCell.textContent=money(paid);
+      const debt=document.createElement('td');debt.className='debtor-table-balance';debt.textContent=money(balance);
+      const actions=document.createElement('td');actions.className='debtor-table-actions';
       const receipt=document.createElement('button');receipt.type='button';receipt.className='receipt-button';receipt.textContent='Comprobante';receipt.addEventListener('click',()=>downloadReceipt(entry));
       const payment=document.createElement('button');payment.type='button';payment.className='payment-button';payment.textContent='Registrar pago';payment.addEventListener('click',()=>registerPayment(entry));
       const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>openEditMovement(entry));
@@ -163,9 +172,9 @@
         state.entries=state.entries.filter(item=>item.id!==entry.id);saveState();render();renderDailySales();renderDebtors();showToast('Venta eliminada.');
       });
       actions.append(receipt,payment,edit,remove);
-      const top=document.createElement('div');top.className='debtor-top';top.append(info,balance);
-      item.append(top,actions);list.append(item);
+      row.append(customer,product,date,total,paidCell,debt,actions);tbody.append(row);
     });
+    table.append(tbody);wrap.append(table);list.append(wrap);
   }
   function downloadReceipt(entry){
     const paid=Number(entry.paidAmount??entry.amount),debt=Math.max(0,Number(entry.amount)-paid);
