@@ -116,7 +116,6 @@
         const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(sale.amount);
         const paidCell=document.createElement('td');paidCell.textContent=isExpense?'—':money(paid);
         const debtCell=document.createElement('td');debtCell.textContent=isExpense?'—':money(debt);if(debt>0)debtCell.className='daily-table-price';
-        const detail=document.createElement('td');detail.className='daily-table-detail';detail.textContent=sale.note||'—';
         const actionsCell=document.createElement('td');actionsCell.className='daily-row-actions';
         if(!isExpense){
           const receiptButton=document.createElement('button');receiptButton.type='button';receiptButton.className='receipt-button';receiptButton.textContent='Comprobante';receiptButton.addEventListener('click',()=>downloadReceipt(sale));
