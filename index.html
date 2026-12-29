@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=14">
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -89,6 +89,10 @@
         <h2>Gráfico de movimientos</h2>
         <p>Visualizá el balance neto: ingresos menos egresos.</p>
       </section>
+      <nav class="chart-tabs" aria-label="Elegir gráfico">
+        <button type="button" class="chart-tab active" id="chartTabBalance" aria-pressed="true">Balance neto</button>
+        <button type="button" class="chart-tab" id="chartTabIncomeExpense" aria-pressed="false">Ingresos y egresos</button>
+      </nav>
       <section class="chart-panel">
         <div class="chart-filters">
           <div class="chart-filter-field"><label for="chartPeriod">Ver por</label><select id="chartPeriod"><option value="day">Día</option><option value="month" selected>Mes</option><option value="year">Año</option></select></div>
@@ -99,7 +103,7 @@
         <div class="chart-scroll"><svg id="monthlyChart" viewBox="0 0 900 360" role="img" aria-label="Gráfico de balance neto: ingresos menos egresos"></svg></div>
         <p class="chart-empty" id="chartEmpty" hidden>No hay movimientos registrados para este año.</p>
       </section>
-      <section class="chart-panel chart-secondary-panel">
+      <section class="chart-panel chart-secondary-panel" id="incomeExpensePanel" hidden>
         <h3 class="chart-panel-title">Ingresos y egresos</h3>
         <div class="chart-legend"><span><i class="legend-income"></i>Ingresos</span><span><i class="legend-expense"></i>Egresos</span></div>
         <div class="chart-scroll"><svg id="incomeExpenseChart" viewBox="0 0 900 360" role="img" aria-label="Gráfico de barras de ingresos y egresos"></svg></div>
