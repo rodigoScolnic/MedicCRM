@@ -77,10 +77,13 @@
     <main class="daily-sales-page" id="dailySalesPage" hidden>
       <section class="daily-page-intro">
         <p class="eyebrow">HISTORIAL</p>
-        <div class="daily-title-row"><h2>Ventas por día</h2><button type="button" class="today-shortcut" id="goToday">Hoy</button></div>
+        <div class="daily-title-row"><h2>Ventas por día</h2></div>
         <p>Seleccioná una fecha para ver el detalle de las ventas.</p>
       </section>
-      <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
+      <div class="daily-date-toolbar">
+        <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
+        <button type="button" class="today-shortcut" id="goToday">Hoy</button>
+      </div>
       <section id="dailySalesList" class="daily-sales-list" aria-live="polite"></section>
     </main>
     <main class="debtors-page" id="debtorsPage" hidden>
