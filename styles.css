@@ -410,3 +410,15 @@ body{background:var(--bg);color:var(--ink)}
 .debtors-page .debtor-actions .delete-movement{border-color:#f1d9d5;background:#fff8f6;color:var(--red)}
 @media(max-width:700px){.debtors-page{padding:35px 17px 105px}}
 @media(max-width:520px){.debtors-page{padding:30px 15px 105px}.debtors-page .debtors-panel{padding:14px}.debtors-page .debtor-item{padding:14px}.debtors-page .debtor-top{align-items:flex-start}.debtors-page .debtor-balance{font-size:16px}.debtors-page .debtor-actions{display:grid;grid-template-columns:1fr 1fr}.debtors-page .debtor-actions button{width:100%}}
+
+/* Tabla de deudores */
+.debtors-table-wrap{width:100%;overflow-x:auto;border:1px solid #e8e1f4;border-radius:11px;background:#fff}
+.debtors-table{width:100%;min-width:850px;border-collapse:collapse;text-align:left}
+.debtors-table th{padding:13px 12px;background:#f3edff;color:#625879;font-size:11px;font-weight:800;white-space:nowrap}
+.debtors-table td{padding:13px 12px;border-top:1px solid #eee8f6;color:var(--ink);font-size:12px;vertical-align:middle}
+.debtors-table tbody tr:hover{background:#fbf9ff}
+.debtors-table .debtor-table-balance{color:#8056d9;font-weight:800;white-space:nowrap}
+.debtors-table .debtor-table-actions{display:flex;gap:6px;min-width:270px}
+.debtors-table .debtor-table-actions button{padding:7px 9px;border:1px solid #e4def1;border-radius:7px;background:#fff;color:#625879;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.debtors-table .debtor-table-actions .payment-button{background:#f2ecff;border-color:#d9cafa;color:#7046c7}
+.debtors-table .debtor-table-actions .delete-movement{border-color:#f1d9d5;background:#fff8f6;color:var(--red)}
