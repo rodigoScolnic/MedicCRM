@@ -87,7 +87,7 @@
       <section class="chart-page-intro">
         <p class="eyebrow">ANÁLISIS</p>
         <h2>Gráfico de movimientos</h2>
-        <p>Consultá tus ingresos y gastos por día, mes o año.</p>
+        <p>Visualizá el balance neto: ingresos menos egresos.</p>
       </section>
       <section class="chart-panel">
         <div class="chart-filters">
@@ -95,8 +95,8 @@
           <div class="chart-filter-field" id="chartYearField"><label for="chartYear">Año</label><select id="chartYear"></select></div>
           <div class="chart-filter-field" id="chartMonthField" hidden><label for="chartMonth">Mes</label><select id="chartMonth"><option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option></select></div>
         </div>
-        <div class="chart-legend"><span><i class="legend-income"></i>Ingresos</span><span><i class="legend-expense"></i>Gastos</span></div>
-        <div class="chart-scroll"><svg id="monthlyChart" viewBox="0 0 900 360" role="img" aria-label="Gráfico mensual de ingresos y gastos"></svg></div>
+        <div class="chart-legend"><span><i class="legend-balance"></i>Balance neto</span></div>
+        <div class="chart-scroll"><svg id="monthlyChart" viewBox="0 0 900 360" role="img" aria-label="Gráfico de balance neto: ingresos menos egresos"></svg></div>
         <p class="chart-empty" id="chartEmpty" hidden>No hay movimientos registrados para este año.</p>
       </section>
       <section class="chart-totals">
