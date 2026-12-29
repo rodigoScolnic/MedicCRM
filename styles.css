@@ -209,3 +209,15 @@ button,input,select{font:inherit}
 .products-page .catalog-empty{grid-column:1/-1;margin:0;padding:28px;background:#fff}
 @media(max-width:760px){.products-page{padding:12px 18px 108px}.products-page .catalog-list{grid-template-columns:repeat(2,minmax(0,1fr))}.products-page .product-form-fields{grid-template-columns:minmax(0,1fr) minmax(140px,.55fr)}}
 @media(max-width:520px){.products-page{padding:10px 15px 105px}.products-page .products-panel{padding:18px}.products-page .product-form-fields{grid-template-columns:1fr}.products-page .product-form .primary-button{width:100%;margin-top:14px}.products-page .catalog-list{grid-template-columns:1fr;gap:10px}.products-page .catalog-card{min-height:0;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}.products-page .catalog-card>div:first-child{gap:6px}.products-page .catalog-card strong{font-size:13px}.products-page .catalog-card span{font-size:17px}.products-page .catalog-card .catalog-actions{display:flex;flex-direction:column;min-width:88px}.products-page .catalog-card .catalog-actions button{padding:8px 9px}.products-page-intro{margin-bottom:19px}}
+
+
+/* Formulario compacto: solo campos visibles */
+.products-page .products-panel:first-of-type{padding:18px 20px}
+.products-page .product-form-fields{grid-template-columns:minmax(0,1fr) minmax(180px,.38fr);gap:12px}
+.products-page .product-form-fields>input{width:100%;height:49px;padding:0 13px;border:1px solid #e1e8ec;border-radius:9px;background:#fff;color:#405266;font-size:13px}
+.products-page .product-form-fields>input:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px #27b99a18}
+.products-page .product-form-fields input::placeholder{color:#9aa6b1;opacity:1}
+.product-form-submit-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.products-page .catalog-card{box-shadow:0 5px 18px #203b4c12}
+.products-page .catalog-card:hover{box-shadow:0 9px 23px #203b4c18}
+@media(max-width:520px){.products-page .product-form-fields{grid-template-columns:1fr}}
