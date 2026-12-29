@@ -104,7 +104,7 @@ button,input,select{font:inherit}
 .daily-sales-footer strong:last-child{font:800 19px Manrope,sans-serif;color:var(--green)}
 
 /* Página independiente de ventas por día */
-.daily-sales-page{max-width:900px;min-height:calc(100vh - 152px);margin:0 auto;padding:48px 28px 110px}
+.daily-sales-page{max-width:900px;margin:0 auto;padding:48px 28px 110px}
 .daily-page-intro{margin-bottom:25px}
 .daily-page-intro h2{margin:0;color:var(--ink);font:800 clamp(25px,4vw,34px) Manrope,sans-serif;letter-spacing:-1px}
 .daily-page-intro>p:last-child{margin:8px 0 0;color:var(--muted);font-size:13px}
@@ -151,7 +151,7 @@ button,input,select{font:inherit}
 
 
 /* Página de administración de productos */
-.products-page{max-width:900px;min-height:calc(100vh - 152px);margin:0 auto;padding:48px 28px 110px}
+.products-page{max-width:900px;margin:0 auto;padding:48px 28px 110px}
 .products-page-intro{margin-bottom:25px}
 .products-page-intro h2{margin:0;color:var(--ink);font:800 clamp(25px,4vw,34px) Manrope,sans-serif;letter-spacing:-1px}
 .products-page-intro>p:last-child{margin:8px 0 0;color:var(--muted);font-size:13px}
