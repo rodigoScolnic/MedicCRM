@@ -99,11 +99,11 @@
     const tableWrap=document.createElement('div');tableWrap.className='daily-table-wrap';
     const table=document.createElement('table');table.className='daily-sales-table';
     const thead=document.createElement('thead');const headRow=document.createElement('tr');
-    ['Producto','Total','Pagado','Pendiente','Detalle','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
+    ['Producto','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
     thead.append(headRow);table.append(thead);
     const tbody=document.createElement('tbody');
     if(!daySales.length){
-      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=6;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
+      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
     } else {
       daySales.forEach(sale=>{
         const row=document.createElement('tr');
@@ -129,7 +129,7 @@
           state.entries=state.entries.filter(entry=>entry.id!==sale.id);saveState();render();renderDailySales();showToast('Movimiento eliminado.');
         });
         actionsCell.append(editButton,deleteButton);
-        row.append(product,price,paidCell,debtCell,detail,actionsCell);tbody.append(row);
+        row.append(product,price,paidCell,debtCell,actionsCell);tbody.append(row);
       });
     }
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
@@ -157,7 +157,7 @@
   }
   function downloadReceipt(entry){
     const paid=Number(entry.paidAmount??entry.amount),debt=Math.max(0,Number(entry.amount)-paid);
-    const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de venta</title><style>body{font-family:Arial,sans-serif;color:#302a40;margin:36px}main{max-width:620px;margin:auto;border:1px solid #e8e1f4;border-radius:16px;padding:28px}h1{font-size:22px;margin:0 0 6px}small{color:#777}table{width:100%;border-collapse:collapse;margin:24px 0}td{padding:11px 0;border-bottom:1px solid #eee}td:last-child{text-align:right;font-weight:bold}.total{font-size:19px;color:#8056d9}.foot{margin-top:24px;padding:14px;background:#f5f0ff;border-radius:9px}@media print{body{margin:0}main{border:0}}</style></head><body><main><h1>AD INTEGRUM</h1><small>Comprobante de venta · No válido como factura fiscal</small><table><tr><td>Fecha</td><td>'+escapeHtml(entry.date||'')+'</td></tr><tr><td>Cliente</td><td>'+escapeHtml(entry.customer||'No especificado')+'</td></tr><tr><td>Producto</td><td>'+escapeHtml(entry.product||'Venta')+' × '+Number(entry.quantity||1)+'</td></tr><tr><td>Detalle</td><td>'+escapeHtml(entry.note||'—')+'</td></tr><tr><td>Total</td><td>'+money(entry.amount)+'</td></tr><tr><td>Pagado acumulado</td><td>'+money(paid)+'</td></tr>'+(entry.paymentAmount!==undefined?'<tr><td>Pago recibido ahora</td><td>'+money(entry.paymentAmount)+'</td></tr>':'')+'<tr><td>Saldo pendiente</td><td>'+money(debt)+'</td></tr></table><div class="foot">'+(debt>0?'Este comprobante registra un pago parcial. Saldo pendiente: '+money(debt):'Pago completo. ¡Gracias por tu compra!')+'</div></main><script>window.onload=()=>window.print()<\/script></body></html>';
+    const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de venta</title><style>body{font-family:Arial,sans-serif;color:#302a40;margin:36px}main{max-width:620px;margin:auto;border:1px solid #e8e1f4;border-radius:16px;padding:28px}h1{font-size:22px;margin:0 0 6px}small{color:#777}table{width:100%;border-collapse:collapse;margin:24px 0}td{padding:11px 0;border-bottom:1px solid #eee}td:last-child{text-align:right;font-weight:bold}.total{font-size:19px;color:#8056d9}.foot{margin-top:24px;padding:14px;background:#f5f0ff;border-radius:9px}@media print{body{margin:0}main{border:0}}</style></head><body><main><h1>AD INTEGRUM</h1><small>Comprobante de venta · No válido como factura fiscal</small><table><tr><td>Fecha</td><td>'+escapeHtml(entry.date||'')+'</td></tr><tr><td>Cliente</td><td>'+escapeHtml(entry.customer||'No especificado')+'</td></tr><tr><td>Producto</td><td>'+escapeHtml(entry.product||'Venta')+' × '+Number(entry.quantity||1)+'</td></tr><tr><td>Total</td><td>'+money(entry.amount)+'</td></tr><tr><td>Pagado acumulado</td><td>'+money(paid)+'</td></tr>'+(entry.paymentAmount!==undefined?'<tr><td>Pago recibido ahora</td><td>'+money(entry.paymentAmount)+'</td></tr>':'')+'<tr><td>Saldo pendiente</td><td>'+money(debt)+'</td></tr></table><div class="foot">'+(debt>0?'Este comprobante registra un pago parcial. Saldo pendiente: '+money(debt):'Pago completo. ¡Gracias por tu compra!')+'</div></main><script>window.onload=()=>window.print()<\/script></body></html>';
     const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);
     const link=document.createElement('a');link.href=url;link.download='comprobante-'+(entry.date||'venta')+'.html';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
     const printWindow=window.open('','_blank');if(printWindow){printWindow.document.open();printWindow.document.write(html);printWindow.document.close();}
@@ -172,7 +172,7 @@
     entry.paidAmount=Math.round((Number(entry.paidAmount??entry.amount)+payment)*100)/100;
     entry.lastPaymentDate=localDate();
     saveState();renderDailySales();render();
-    downloadReceipt({...entry,paidAmount:entry.paidAmount,paymentAmount:payment,note:(entry.note?entry.note+' · ':'')+'Pago adicional: '+money(payment)+' ('+localDate()+')'});
+    downloadReceipt({...entry,paidAmount:entry.paidAmount,paymentAmount:payment});
   }
   function setChartTab(tab){
     const balance=tab==='balance';
@@ -312,7 +312,6 @@
     $('entryDate').value=localDate();
     $('amount').value='';
     $('amount').readOnly=false;
-    $('note').value='';
     $('formFeedback').textContent='';
     $('movementModal').hidden=false;
     if(!income)$('amount').focus();
@@ -343,7 +342,6 @@
       const product=state.products.find(p=>p.id===$('saleProduct').value);
       $('salePriceHint').textContent=product?money(product.price)+' por unidad · Total: '+money(product.price*(Number(entry.quantity)||1)):'El producto original ya no está en la lista. Elegí uno para actualizar el precio.';
     }
-    $('note').value=entry.note||'';
     $('formFeedback').textContent='';
     $('movementModal').hidden=false;
     $('dropdownMenu').classList.remove('open');
@@ -445,7 +443,7 @@
     if(currentType==='income'&&!product){$('formFeedback').textContent='Primero seleccioná un producto de la lista.';return;}
     const paidAmount=currentType==='income'?Number($('paidAmount').value||0):amount;
     if(currentType==='income'&&(!Number.isFinite(paidAmount)||paidAmount<0||paidAmount>amount)){$('formFeedback').textContent='El monto pagado debe estar entre cero y el total de la venta.';return;}
-    const movement={type:currentType,amount:Math.round(amount*100)/100,paidAmount:Math.round(paidAmount*100)/100,customer:currentType==='income'?$('saleCustomer').value.trim():'',product:product?.name||'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,note:$('note').value.trim(),date};
+    const movement={type:currentType,amount:Math.round(amount*100)/100,paidAmount:Math.round(paidAmount*100)/100,customer:currentType==='income'?$('saleCustomer').value.trim():'',product:product?.name||'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,date};
     if(editingEntryId){
       const existing=state.entries.find(entry=>entry.id===editingEntryId);
       if(!existing){$('formFeedback').textContent='No se encontró el movimiento para editar.';return;}
