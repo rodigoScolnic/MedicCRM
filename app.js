@@ -144,9 +144,9 @@
             actionMenu.hidden=false;
             actionMenu.style.position='fixed';
             actionMenu.style.zIndex='99999';
-            actionMenu.style.top=Math.min(rect.bottom+5,window.innerHeight-actionMenu.offsetHeight-8)+'px';
-            actionMenu.style.left=Math.max(8,Math.min(rect.right-actionMenu.offsetWidth,window.innerWidth-actionMenu.offsetWidth-8))+'px';
             document.body.append(actionMenu);
+            actionMenu.style.top=Math.max(8,Math.min(rect.bottom+5,window.innerHeight-actionMenu.offsetHeight-8))+'px';
+            actionMenu.style.left=Math.max(8,Math.min(rect.right-actionMenu.offsetWidth,window.innerWidth-actionMenu.offsetWidth-8))+'px';
             menuButton.setAttribute('aria-expanded','true');
           }else{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');}
         });
