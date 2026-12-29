@@ -126,48 +126,75 @@
     active?.scrollIntoView({block:'nearest',inline:'center'});
   }
   function renderChart(){
+    const mode=$('chartPeriod').value;
     const year=Number($('chartYear').value)||new Date().getFullYear();
-    const months=Array.from({length:12},(_,month)=>({month,income:0,expense:0}));
+    const month=Number($('chartMonth').value);
+    $('chartMonthField').hidden=mode!=='day';
+    $('chartYearField').hidden=mode==='year';
+    let points=[];
+    if(mode==='day'){
+      const days=new Date(year,month+1,0).getDate();
+      points=Array.from({length:days},(_,day)=>({label:String(day+1),key:year+'-'+String(month+1).padStart(2,'0')+'-'+String(day+1).padStart(2,'0'),income:0,expense:0}));
+    }else if(mode==='month'){
+      const names=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      points=names.map((name,index)=>({label:name,key:year+'-'+String(index+1).padStart(2,'0'),income:0,expense:0}));
+    }else{
+      const years=[...new Set(state.entries.map(entry=>Number(String(entry.date||'').slice(0,4))).filter(value=>Number.isFinite(value)&&value>1900))];
+      const current=new Date().getFullYear();
+      const first=Math.min(current,...years);
+      const last=Math.max(current,...years);
+      points=Array.from({length:last-first+1},(_,index)=>{const value=first+index;return{label:String(value),key:String(value),income:0,expense:0};});
+    }
     state.entries.forEach(entry=>{
-      if(!entry.date||Number(entry.date.slice(0,4))!==year)return;
-      const month=Number(entry.date.slice(5,7))-1;
-      if(month<0||month>11)return;
-      if(entry.type==='expense')months[month].expense+=Number(entry.amount)||0;
-      else months[month].income+=Number(entry.amount)||0;
+      if(!entry.date)return;
+      const entryYear=Number(entry.date.slice(0,4)),entryMonth=Number(entry.date.slice(5,7))-1;
+      let point;
+      if(mode==='day'){
+        if(entryYear!==year||entryMonth!==month)return;
+        point=points[Number(entry.date.slice(8,10))-1];
+      }else if(mode==='month'){
+        if(entryYear!==year)return;
+        point=points[entryMonth];
+      }else point=points.find(item=>item.key===String(entryYear));
+      if(!point)return;
+      if(entry.type==='expense')point.expense+=Number(entry.amount)||0;
+      else point.income+=Number(entry.amount)||0;
     });
-    const totalIncome=months.reduce((sum,item)=>sum+item.income,0);
-    const totalExpense=months.reduce((sum,item)=>sum+item.expense,0);
+    const totalIncome=points.reduce((sum,item)=>sum+item.income,0);
+    const totalExpense=points.reduce((sum,item)=>sum+item.expense,0);
     $('chartIncomeTotal').textContent=money(totalIncome);
     $('chartExpenseTotal').textContent=money(totalExpense);
     const net=totalIncome-totalExpense;
     $('chartBalanceTotal').textContent=(net<0?'−':'')+money(Math.abs(net));
     $('chartBalanceTotal').classList.toggle('negative',net<0);
-    const svg=$('monthlyChart');
-    svg.replaceChildren();
-    const ns='http://www.w3.org/2000/svg',width=900,height=360,left=66,right=18,top=24,bottom=58;
+    $('chartIncomeLabel').textContent=mode==='day'?'Ingresos del mes':mode==='month'?'Ingresos del año':'Ingresos del período';
+    $('chartExpenseLabel').textContent=mode==='day'?'Gastos del mes':mode==='month'?'Gastos del año':'Gastos del período';
+    $('chartBalanceLabel').textContent=mode==='day'?'Balance del mes':mode==='month'?'Balance del año':'Balance del período';
+    const svg=$('monthlyChart');svg.replaceChildren();
+    const ns='http://www.w3.org/2000/svg',width=900,height=360,left=68,right=18,top=24,bottom=58;
     const plotWidth=width-left-right,plotHeight=height-top-bottom;
-    const maxValue=Math.max(1,...months.flatMap(item=>[item.income,item.expense]));
-    const step=Math.pow(10,Math.floor(Math.log10(maxValue)));
-    const ceiling=Math.ceil(maxValue/(step/2))*(step/2);
-    const max=ceiling||1;
-    const make=(tag,attrs,parent=svg)=>{const node=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));parent.append(node);return node;};
+    const maxValue=Math.max(1,...points.flatMap(item=>[item.income,item.expense]));
+    const magnitude=Math.pow(10,Math.floor(Math.log10(maxValue)));
+    const max=Math.ceil(maxValue/(magnitude/2))*(magnitude/2)||1;
+    const make=(tag,attrs)=>{const node=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));svg.append(node);return node;};
     const label=(x,y,value,attrs={})=>{const node=make('text',{x,y,...attrs});node.textContent=value;return node;};
     for(let i=0;i<=4;i++){
       const value=max*i/4,y=top+plotHeight-(value/max)*plotHeight;
       make('line',{x1:left,y1:y,x2:width-right,y2:y,stroke:'#e8edf0','stroke-width':1});
-      label(left-10,y+4,money(value).replace(',','.'),{fill:'#8794a2','font-size':11,'text-anchor':'end'});
+      label(left-10,y+4,money(value),{fill:'#8794a2','font-size':11,'text-anchor':'end'});
     }
-    const monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    const groupWidth=plotWidth/12,barWidth=Math.min(18,groupWidth*.28);
-    months.forEach((item,index)=>{
+    const groupWidth=plotWidth/points.length,barWidth=Math.max(2,Math.min(mode==='day'?9:18,groupWidth*.28));
+    points.forEach((item,index)=>{
       const center=left+groupWidth*(index+.5);
       [[item.income,'#20a783',-barWidth-2],[item.expense,'#df8172',2]].forEach(([value,color,offset])=>{
         const barHeight=(value/max)*plotHeight;
-        make('rect',{x:center+offset,y:top+plotHeight-barHeight,width:barWidth,height:Math.max(value?2:0,barHeight),rx:4,fill:color});
+        make('rect',{x:center+offset,y:top+plotHeight-barHeight,width:barWidth,height:Math.max(value?2:0,barHeight),rx:3,fill:color});
       });
-      label(center,top+plotHeight+27,monthNames[index],{fill:'#687888','font-size':11,'text-anchor':'middle'});
+      const showLabel=mode!=='day'||points.length<=16||index%2===0||index===points.length-1;
+      if(showLabel)label(center,top+plotHeight+27,item.label,{fill:'#687888','font-size':mode==='year'?10:11,'text-anchor':'middle'});
     });
-    $('chartEmpty').hidden=state.entries.some(entry=>entry.date&&Number(entry.date.slice(0,4))===year);
+    $('chartEmpty').hidden=points.some(item=>item.income||item.expense);
+    $('chartEmpty').textContent='No hay movimientos registrados para este período.';
   }
   function render(){
     const today=localDate();
@@ -264,10 +291,13 @@
   $('navProducts').addEventListener('click',()=>navigate('products'));
   $('navChart').addEventListener('click',()=>navigate('chart'));
   const chartYears=$('chartYear');
-  const years=[new Date().getFullYear(),...Array.from({length:20},(_,i)=>new Date().getFullYear()-i-1)];
-  [...new Set([...years,...state.entries.map(entry=>Number(String(entry.date||'').slice(0,4))).filter(year=>Number.isFinite(year)&&year>1900)])].sort((x,y)=>y-x).forEach(year=>chartYears.add(new Option(String(year),String(year))));
+  const years=[...new Set([new Date().getFullYear(),...state.entries.map(entry=>Number(String(entry.date||'').slice(0,4))).filter(year=>Number.isFinite(year)&&year>1900)])].sort((x,y)=>y-x);
+  years.forEach(year=>chartYears.add(new Option(String(year),String(year))));
   chartYears.value=String(new Date().getFullYear());
+  $('chartMonth').value=String(new Date().getMonth());
+  $('chartPeriod').addEventListener('change',renderChart);
   $('chartYear').addEventListener('change',renderChart);
+  $('chartMonth').addEventListener('change',renderChart);
   $('openCatalog').addEventListener('click',()=>{navigate('products');$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');});
   $('productForm').addEventListener('submit',event=>{event.preventDefault();const name=$('newProductName').value.trim();const price=Number($('newProductPrice').value);if(!name||!Number.isFinite(price)||price<=0)return;state.products.push({id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name,price:Math.round(price*100)/100});saveState();$('productForm').reset();renderCatalog();fillProductOptions();showToast('Producto agregado a la lista.');});
   $('productEditForm').addEventListener('submit',event=>{
