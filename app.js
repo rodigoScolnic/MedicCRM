@@ -190,14 +190,37 @@
       const paidCell=document.createElement('td');paidCell.textContent=money(paid);
       const debt=document.createElement('td');debt.className='debtor-table-balance';debt.textContent=money(balance);
       const actions=document.createElement('td');actions.className='debtor-table-actions';
-      const receipt=document.createElement('button');receipt.type='button';receipt.className='receipt-button';receipt.textContent='Comprobante';receipt.addEventListener('click',()=>downloadReceipt(entry));
-      const payment=document.createElement('button');payment.type='button';payment.className='payment-button';payment.textContent='Registrar pago';payment.addEventListener('click',()=>registerPayment(entry));
-      const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>openEditMovement(entry));
-      const remove=document.createElement('button');remove.type='button';remove.className='delete-movement';remove.textContent='Borrar';remove.addEventListener('click',()=>{
+      const actionWrap=document.createElement('div');actionWrap.className='movement-actions';
+      const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='movement-menu-toggle';menuButton.textContent='⋮';menuButton.setAttribute('aria-label','Opciones del movimiento');menuButton.setAttribute('aria-expanded','false');
+      const actionMenu=document.createElement('div');actionMenu.className='movement-action-menu';actionMenu.hidden=true;
+      const addAction=(label,className,handler)=>{
+        const button=document.createElement('button');button.type='button';button.className=className||'';button.textContent=label;
+        button.addEventListener('click',()=>{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');handler();});
+        actionMenu.append(button);
+      };
+      addAction('Comprobante','receipt-button',()=>downloadReceipt(entry));
+      addAction('Registrar pago','payment-button',()=>registerPayment(entry));
+      addAction('Editar','',()=>openEditMovement(entry));
+      addAction('Borrar','delete-movement',()=>{
         if(!confirm('¿Eliminar esta venta? Esta acción no se puede deshacer.'))return;
         state.entries=state.entries.filter(item=>item.id!==entry.id);saveState();render();renderDailySales();renderDebtors();showToast('Venta eliminada.');
       });
-      actions.append(receipt,payment,edit,remove);
+      menuButton.addEventListener('click',()=>{
+        const shouldOpen=actionMenu.hidden;
+        document.querySelectorAll('.movement-action-menu').forEach(menu=>{menu.hidden=true;menu.remove();});
+        document.querySelectorAll('.movement-menu-toggle').forEach(button=>button.setAttribute('aria-expanded','false'));
+        if(shouldOpen){
+          const rect=menuButton.getBoundingClientRect();
+          actionMenu.hidden=false;
+          actionMenu.style.cssText='position:fixed!important;display:block!important;visibility:visible!important;z-index:2147483647!important;min-width:154px;background:#fff;border:1px solid #e5ddf3;border-radius:10px;padding:5px;box-shadow:0 10px 28px #30204420;text-align:left;';
+          document.body.appendChild(actionMenu);
+          const menuRect=actionMenu.getBoundingClientRect();
+          actionMenu.style.top=Math.max(8,Math.min(rect.bottom+5,window.innerHeight-menuRect.height-8))+'px';
+          actionMenu.style.left=Math.max(8,Math.min(rect.right-menuRect.width,window.innerWidth-menuRect.width-8))+'px';
+          menuButton.setAttribute('aria-expanded','true');
+        }else{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');}
+      });
+      actionWrap.append(menuButton,actionMenu);actions.append(actionWrap);
       row.append(customer,product,date,total,paidCell,debt,actions);tbody.append(row);
     });
     table.append(tbody);wrap.append(table);list.append(wrap);
