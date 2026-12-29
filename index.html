@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=17">
-  <script src="app.js?v=17" defer></script>
+  <link rel="stylesheet" href="styles.css?v=18">
+  <script src="app.js?v=18" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -79,6 +79,10 @@
         <p class="eyebrow">HISTORIAL</p>
         <div class="daily-title-row"><h2>Ventas por día</h2><button type="button" class="today-shortcut" id="goToday">Hoy</button></div>
         <p>Seleccioná una fecha para ver el detalle de las ventas.</p>
+      </section>
+      <section class="debtors-panel" aria-label="Deudores">
+        <div class="debtors-heading"><h3>Deudores</h3><span>Saldo pendiente</span></div>
+        <div id="debtorsList" class="debtors-list"></div>
       </section>
       <nav class="daily-date-tabs" id="dailyDateTabs" aria-label="Seleccionar día"></nav>
       <section id="dailySalesList" class="daily-sales-list" aria-live="polite"></section>
@@ -164,9 +168,16 @@
             </div>
           </div>
           <p id="salePriceHint" class="panel-caption"></p>
+          <label for="saleCustomer">Cliente</label>
+          <input id="saleCustomer" type="text" maxlength="120" placeholder="Nombre del cliente">
         </div>
-        <label for="amount">Importe</label>
+        <label for="amount" id="amountLabel">Total de la venta</label>
         <div class="amount-input"><span>$</span><input id="amount" type="number" min="1" step="0.01" placeholder="0" required inputmode="decimal"></div>
+        <div id="paidAmountField">
+          <label for="paidAmount">Monto pagado</label>
+          <div class="amount-input"><span>$</span><input id="paidAmount" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal"></div>
+          <p id="debtPreview" class="panel-caption">Si el pago es menor al total, la diferencia quedará pendiente.</p>
+        </div>
         <label for="note">Detalle <span class="optional">OPCIONAL</span></label>
         <textarea id="note" rows="4" maxlength="500" placeholder="Escribí un detalle sobre el movimiento..."></textarea>
         <label for="entryDate">Fecha</label>
