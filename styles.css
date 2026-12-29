@@ -228,3 +228,20 @@ button,input,select{font:inherit}
 .products-page .product-form-fields .amount-input{border:1px solid #e3dafa}
 .products-page .product-form-fields>input:focus,
 .products-page .product-form-fields .amount-input:focus-within{border-color:#c9b8ef;box-shadow:0 0 0 3px #c9b8ef26}
+
+
+/* Borde lila permanente en ambos campos del formulario de productos */
+.products-page #productForm #newProductName,
+.products-page #productForm .product-form-fields .amount-input {
+  border: 1.5px solid #ded2f5 !important;
+  background-color: #fff;
+}
+.products-page #productForm #newProductPrice {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.products-page #productForm #newProductName:focus,
+.products-page #productForm .product-form-fields .amount-input:focus-within {
+  border-color: #c9b5ed !important;
+  box-shadow: 0 0 0 3px #c9b5ed24 !important;
+}
