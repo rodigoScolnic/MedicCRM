@@ -123,7 +123,7 @@
         const actionMenu=document.createElement('div');actionMenu.className='movement-action-menu';actionMenu.hidden=true;
         const addAction=(label,className,handler)=>{
           const button=document.createElement('button');button.type='button';button.className=className||'';button.textContent=label;
-          button.addEventListener('click',()=>{actionMenu.hidden=true;menuButton.setAttribute('aria-expanded','false');handler();});
+          button.addEventListener('click',()=>{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');handler();});
           actionMenu.append(button);
         };
         if(!isExpense){
@@ -137,9 +137,18 @@
         });
         menuButton.addEventListener('click',()=>{
           const shouldOpen=actionMenu.hidden;
-          list.querySelectorAll('.movement-action-menu').forEach(menu=>menu.hidden=true);
-          list.querySelectorAll('.movement-menu-toggle').forEach(button=>button.setAttribute('aria-expanded','false'));
-          actionMenu.hidden=!shouldOpen;menuButton.setAttribute('aria-expanded',String(shouldOpen));
+          document.querySelectorAll('.movement-action-menu').forEach(menu=>{menu.hidden=true;menu.remove();});
+          document.querySelectorAll('.movement-menu-toggle').forEach(button=>button.setAttribute('aria-expanded','false'));
+          if(!shouldOpen){ 
+            const rect=menuButton.getBoundingClientRect();
+            actionMenu.hidden=false;
+            actionMenu.style.position='fixed';
+            actionMenu.style.zIndex='99999';
+            actionMenu.style.top=Math.min(rect.bottom+5,window.innerHeight-actionMenu.offsetHeight-8)+'px';
+            actionMenu.style.left=Math.max(8,Math.min(rect.right-actionMenu.offsetWidth,window.innerWidth-actionMenu.offsetWidth-8))+'px';
+            document.body.append(actionMenu);
+            menuButton.setAttribute('aria-expanded','true');
+          }else{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');}
         });
         actionWrap.append(menuButton,actionMenu);actionsCell.append(actionWrap);
         row.append(customer,product,price,paidCell,debtCell,actionsCell);tbody.append(row);
