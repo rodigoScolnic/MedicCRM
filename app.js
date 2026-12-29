@@ -260,7 +260,7 @@
   $('goToday').addEventListener('click',()=>{selectedSalesDate=localDate();renderDailySales();});
   $('navHome').addEventListener('click',()=>navigate('home'));
   $('navDailySales').addEventListener('click',()=>navigate('sales'));
-  window.addEventListener('hashchange',()=>showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':'home'));
+  window.addEventListener('hashchange',()=>showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':'home'));
   $('navProducts').addEventListener('click',()=>navigate('products'));
   $('navChart').addEventListener('click',()=>navigate('chart'));
   const chartYears=$('chartYear');
