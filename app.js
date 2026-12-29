@@ -56,7 +56,11 @@
     if(currentType!=='income')return;
     const product=state.products.find(p=>p.id===$('saleProduct').value);const quantity=Math.max(1,Number($('saleQuantity').value)||1);
     $('amount').value=product?String(Math.round(product.price*quantity*100)/100):'';
-    $('salePriceHint').textContent=product?money(product.price)+' por unidad · Total: '+money(product.price*quantity):'Elegí un producto para calcular el total.';
+    const total=product?product.price*quantity:0;
+    $('salePriceHint').textContent=product?money(product.price)+' por unidad · Total: '+money(total):'Elegí un producto para calcular el total.';
+    if(product&&!$('paidAmount').value)$('paidAmount').value=String(Math.round(total*100)/100);
+    const paid=Number($('paidAmount').value||0);
+    $('debtPreview').textContent='Saldo pendiente: '+money(Math.max(0,total-paid));
   }
   function totals(entries){
     return entries.reduce((acc,e)=>{if(e.type==='expense')acc.expense+=Number(e.amount);else acc.income+=Number(e.amount);return acc;},{income:0,expense:0});
@@ -87,32 +91,43 @@
       button.addEventListener('click',()=>{selectedSalesDate=date;renderDailySales();});
       tabs.append(button);
     });
+    renderDebtors();
     const daySales=grouped[selectedSalesDate]||[];
     list.replaceChildren();
     const tableWrap=document.createElement('div');tableWrap.className='daily-table-wrap';
     const table=document.createElement('table');table.className='daily-sales-table';
     const thead=document.createElement('thead');const headRow=document.createElement('tr');
-    ['Producto','Precio','Detalle','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
+    ['Producto','Total','Pagado','Pendiente','Detalle','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
     thead.append(headRow);table.append(thead);
     const tbody=document.createElement('tbody');
     if(!daySales.length){
-      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
+      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=6;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
     } else {
       daySales.forEach(sale=>{
         const row=document.createElement('tr');
         const isExpense=sale.type==='expense';
+        const paid=Number(sale.paidAmount??sale.amount);
+        const debt=isExpense?0:Math.max(0,Number(sale.amount)-paid);
         if(isExpense)row.className='daily-expense-row';
-        const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta');
+        else if(debt>0)row.className='daily-debtor-row';
+        const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta')+(sale.customer?' · '+sale.customer:'');
         const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(sale.amount);
+        const paidCell=document.createElement('td');paidCell.textContent=isExpense?'—':money(paid);
+        const debtCell=document.createElement('td');debtCell.textContent=isExpense?'—':money(debt);if(debt>0)debtCell.className='daily-table-price';
         const detail=document.createElement('td');detail.className='daily-table-detail';detail.textContent=sale.note||'—';
         const actionsCell=document.createElement('td');actionsCell.className='daily-row-actions';
+        if(!isExpense){
+          const receiptButton=document.createElement('button');receiptButton.type='button';receiptButton.className='receipt-button';receiptButton.textContent='Comprobante';receiptButton.addEventListener('click',()=>downloadReceipt(sale));
+          actionsCell.append(receiptButton);
+          if(debt>0){const paymentButton=document.createElement('button');paymentButton.type='button';paymentButton.className='payment-button';paymentButton.textContent='Registrar pago';paymentButton.addEventListener('click',()=>registerPayment(sale));actionsCell.append(paymentButton);}
+        }
         const editButton=document.createElement('button');editButton.type='button';editButton.textContent='Editar';editButton.addEventListener('click',()=>openEditMovement(sale));
         const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='delete-movement';deleteButton.textContent='Borrar';deleteButton.addEventListener('click',()=>{
           if(!confirm('¿Eliminar este movimiento? Esta acción no se puede deshacer.'))return;
           state.entries=state.entries.filter(entry=>entry.id!==sale.id);saveState();render();renderDailySales();showToast('Movimiento eliminado.');
         });
         actionsCell.append(editButton,deleteButton);
-        row.append(product,price,detail,actionsCell);tbody.append(row);
+        row.append(product,price,paidCell,debtCell,detail,actionsCell);tbody.append(row);
       });
     }
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
@@ -124,6 +139,38 @@
     footer.append(label,amount);list.append(footer);
     const active=tabs.querySelector('.daily-date-tab.active');
     active?.scrollIntoView({block:'nearest',inline:'center'});
+  }
+  function renderDebtors(){
+    const list=$('debtorsList');if(!list)return;
+    list.replaceChildren();
+    const debtors=state.entries.filter(entry=>entry.type==='income'&&Number(entry.amount)>Number(entry.paidAmount??entry.amount));
+    if(!debtors.length){const empty=document.createElement('p');empty.className='debtors-empty';empty.textContent='No hay saldos pendientes.';list.append(empty);return;}
+    debtors.sort((a,b)=>a.date.localeCompare(b.date)).forEach(entry=>{
+      const item=document.createElement('div');item.className='debtor-item';
+      const info=document.createElement('div');const name=document.createElement('strong');name.textContent=entry.customer||'Cliente sin nombre';
+      const detail=document.createElement('small');detail.textContent=(entry.product||'Venta')+' · '+entry.date+' · '+money(entry.paidAmount??entry.amount)+' de '+money(entry.amount)+' abonado';
+      info.append(name,detail);const balance=document.createElement('b');balance.textContent=money(Number(entry.amount)-Number(entry.paidAmount??entry.amount));
+      item.append(info,balance);list.append(item);
+    });
+  }
+  function downloadReceipt(entry){
+    const paid=Number(entry.paidAmount??entry.amount),debt=Math.max(0,Number(entry.amount)-paid);
+    const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de venta</title><style>body{font-family:Arial,sans-serif;color:#302a40;margin:36px}main{max-width:620px;margin:auto;border:1px solid #e8e1f4;border-radius:16px;padding:28px}h1{font-size:22px;margin:0 0 6px}small{color:#777}table{width:100%;border-collapse:collapse;margin:24px 0}td{padding:11px 0;border-bottom:1px solid #eee}td:last-child{text-align:right;font-weight:bold}.total{font-size:19px;color:#8056d9}.foot{margin-top:24px;padding:14px;background:#f5f0ff;border-radius:9px}@media print{body{margin:0}main{border:0}}</style></head><body><main><h1>AD INTEGRUM</h1><small>Comprobante de venta · No válido como factura fiscal</small><table><tr><td>Fecha</td><td>'+escapeHtml(entry.date||'')+'</td></tr><tr><td>Cliente</td><td>'+escapeHtml(entry.customer||'No especificado')+'</td></tr><tr><td>Producto</td><td>'+escapeHtml(entry.product||'Venta')+' × '+Number(entry.quantity||1)+'</td></tr><tr><td>Detalle</td><td>'+escapeHtml(entry.note||'—')+'</td></tr><tr><td>Total</td><td>'+money(entry.amount)+'</td></tr><tr><td>Pagado</td><td>'+money(paid)+'</td></tr><tr><td>Saldo pendiente</td><td>'+money(debt)+'</td></tr></table><div class="foot">'+(debt>0?'Este comprobante registra un pago parcial. Saldo pendiente: '+money(debt):'Pago completo. ¡Gracias por tu compra!')+'</div></main><script>window.onload=()=>window.print()<\/script></body></html>';
+    const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');link.href=url;link.download='comprobante-'+(entry.date||'venta')+'.html';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+    const printWindow=window.open('','_blank');if(printWindow){printWindow.document.open();printWindow.document.write(html);printWindow.document.close();}
+    showToast('Comprobante descargado. Podés guardarlo también como PDF al imprimir.');
+  }
+  function registerPayment(entry){
+    const balance=Math.max(0,Number(entry.amount)-Number(entry.paidAmount??entry.amount));
+    const raw=prompt('Saldo pendiente: '+money(balance)+'\\n¿Cuánto abonó el cliente ahora?');
+    if(raw===null)return;
+    const payment=Number(raw.replace(',','.'));
+    if(!Number.isFinite(payment)||payment<=0||payment>balance){alert('Ingresá un monto mayor a cero y no superior al saldo pendiente.');return;}
+    entry.paidAmount=Math.round((Number(entry.paidAmount??entry.amount)+payment)*100)/100;
+    entry.lastPaymentDate=localDate();
+    saveState();renderDailySales();render();
+    downloadReceipt({...entry,paidAmount:entry.paidAmount,note:(entry.note?entry.note+' · ':'')+'Pago adicional: '+money(payment)+' ('+localDate()+')'});
   }
   function setChartTab(tab){
     const balance=tab==='balance';
@@ -253,7 +300,12 @@
     $('modalTitle').textContent=income?'Registrar venta':'Agregar gasto';
     $('saveMovement').textContent=income?'Guardar ingreso':'Guardar gasto';
     $('productField').hidden=!income;
+    $('paidAmountField').hidden=!income;
+    $('amountLabel').textContent=income?'Total de la venta':'Importe';
     $('saleQuantity').value='1';
+    $('saleCustomer').value='';
+    $('paidAmount').value='';
+    $('debtPreview').textContent='Si el pago es menor al total, la diferencia quedará pendiente.';
     fillProductOptions();
     $('entryDate').value=localDate();
     $('amount').value='';
@@ -274,7 +326,12 @@
     $('modalTitle').textContent=income?'Editar venta':'Editar gasto';
     $('saveMovement').textContent='Guardar cambios';
     $('productField').hidden=!income;
+    $('paidAmountField').hidden=!income;
+    $('amountLabel').textContent=income?'Total de la venta':'Importe';
     $('saleQuantity').value=String(entry.quantity||1);
+    $('saleCustomer').value=entry.customer||'';
+    $('paidAmount').value=income?String(entry.paidAmount??entry.amount):'';
+    $('debtPreview').textContent=income?'Saldo pendiente: '+money(Math.max(0,Number(entry.amount)-Number(entry.paidAmount??entry.amount))):'';
     fillProductOptions();
     $('saleProduct').value=income?(state.products.find(p=>p.name===entry.product)?.id||''):'';
     $('entryDate').value=entry.date||localDate();
@@ -350,6 +407,15 @@
   $('productEditModal').addEventListener('click',event=>{if(event.target===$('productEditModal'))closeProductModal();});
   $('saleProduct').addEventListener('change',updateSaleAmount);
   $('saleQuantity').addEventListener('input',updateSaleAmount);
+  $('amount').addEventListener('input',()=>{
+    const total=Number($('amount').value)||0;
+    if(!$('paidAmount').value)$('paidAmount').value=String(total);
+    $('debtPreview').textContent='Saldo pendiente: '+money(Math.max(0,total-(Number($('paidAmount').value)||0)));
+  });
+  $('paidAmount').addEventListener('input',()=>{
+    const total=Number($('amount').value)||0,paid=Number($('paidAmount').value)||0;
+    $('debtPreview').textContent='Saldo pendiente: '+money(Math.max(0,total-paid));
+  });
   $('menuToggle').addEventListener('click',()=>{
     const open=$('dropdownMenu').classList.toggle('open');
     $('menuToggle').setAttribute('aria-expanded',String(open));
@@ -375,7 +441,9 @@
     if(currentType==='income'&&!state.products.some(p=>p.id===$('saleProduct').value)){$('formFeedback').textContent='Primero seleccioná un producto de la lista.';return;}
     const product=currentType==='income'?state.products.find(p=>p.id===$('saleProduct').value):null;
     if(currentType==='income'&&!product){$('formFeedback').textContent='Primero seleccioná un producto de la lista.';return;}
-    const movement={type:currentType,amount:Math.round(amount*100)/100,product:product?.name||'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,note:$('note').value.trim(),date};
+    const paidAmount=currentType==='income'?Number($('paidAmount').value||0):amount;
+    if(currentType==='income'&&(!Number.isFinite(paidAmount)||paidAmount<0||paidAmount>amount)){$('formFeedback').textContent='El monto pagado debe estar entre cero y el total de la venta.';return;}
+    const movement={type:currentType,amount:Math.round(amount*100)/100,paidAmount:Math.round(paidAmount*100)/100,customer:currentType==='income'?$('saleCustomer').value.trim():'',product:product?.name||'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,note:$('note').value.trim(),date};
     if(editingEntryId){
       const existing=state.entries.find(entry=>entry.id===editingEntryId);
       if(!existing){$('formFeedback').textContent='No se encontró el movimiento para editar.';return;}
