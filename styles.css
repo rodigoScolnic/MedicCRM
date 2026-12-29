@@ -413,10 +413,10 @@ body{background:var(--bg);color:var(--ink)}
 
 /* Tabla de deudores */
 .debtors-table-wrap{width:100%;overflow-x:auto;border:1px solid #e8e1f4;border-radius:11px;background:#fff}
-.debtors-table{width:100%;min-width:850px;border-collapse:collapse;text-align:left}
-.debtors-table th{padding:13px 12px;background:#f3edff;color:#625879;font-size:11px;font-weight:800;white-space:nowrap}
-.debtors-table td{padding:8px 12px;border-top:1px solid #eee8f6;color:var(--ink);font-size:12px;vertical-align:middle}
-.debtors-table th:first-child,.debtors-table td:first-child{width:130px;max-width:130px}
+.debtors-table{width:100%;min-width:680px;border-collapse:collapse;text-align:left}
+.debtors-table th{padding:9px 6px;background:#f3edff;color:#625879;font-size:11px;font-weight:800;white-space:nowrap}
+.debtors-table td{padding:7px 6px;border-top:1px solid #eee8f6;color:var(--ink);font-size:12px;vertical-align:middle}
+.debtors-table th:first-child,.debtors-table td:first-child{width:105px;max-width:105px}
 .debtors-table td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .debtors-table tbody tr:hover{background:#fbf9ff}
 .debtors-table .debtor-table-balance{color:#8056d9;font-weight:800;white-space:nowrap}
@@ -465,7 +465,7 @@ body{background:var(--bg);color:var(--ink)}
 
 
 /* Menú de opciones compacto en la tabla de deudores */
-.debtors-table .debtor-table-actions{width:64px;min-width:64px;padding-left:8px;padding-right:8px;text-align:center;vertical-align:top}
+.debtors-table .debtor-table-actions{width:48px;min-width:48px;padding-left:3px;padding-right:3px;text-align:center;vertical-align:top}
 .debtors-table .debtor-table-actions .movement-actions{display:flex;width:100%;justify-content:center;align-items:flex-start}
 .debtors-table .debtor-table-actions .movement-menu-toggle{display:flex;align-items:center;justify-content:center;margin:0 auto;padding:0;transform:translateY(-2px)}
 .debtors-table .debtor-table-actions .movement-menu-toggle::before{position:relative;left:0;top:0;transform:none}
