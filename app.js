@@ -199,7 +199,7 @@
       const wrap=document.createElement('div');wrap.className='debtors-table-wrap';
       const table=document.createElement('table');table.className='debtors-table';
       const thead=document.createElement('thead');const head=document.createElement('tr');
-      ['Cliente','Producto','Fecha','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.append(th);});
+      ['Cliente','Producto','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.append(th);});
       thead.append(head);table.append(thead);
       const tbody=document.createElement('tbody');
       debtors.forEach(entry=>{
@@ -207,7 +207,6 @@
         const paid=Number(entry.paidAmount??entry.amount),balance=Math.max(0,Number(entry.amount)-paid);
         const customer=document.createElement('td');customer.textContent=entry.customer||'Cliente sin nombre';
         const product=document.createElement('td');product.textContent=(entry.product||'Venta')+(Number(entry.quantity||1)>1?' × '+Number(entry.quantity):'');
-        const date=document.createElement('td');date.textContent=entry.date||'—';
         const total=document.createElement('td');total.textContent=money(entry.amount);
         const paidCell=document.createElement('td');paidCell.textContent=money(paid);
         const debt=document.createElement('td');debt.className='debtor-table-balance';debt.textContent=money(balance);
@@ -243,7 +242,7 @@
           }else{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');}
         });
         actionWrap.append(menuButton,actionMenu);actions.append(actionWrap);
-        row.append(customer,product,date,total,paidCell,debt,actions);tbody.append(row);
+        row.append(customer,product,total,paidCell,debt,actions);tbody.append(row);
       });
       table.append(tbody);wrap.append(table);list.append(wrap);
     }
