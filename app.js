@@ -7,6 +7,7 @@
     return y+'-'+m+'-'+d;
   };
   let currentType = 'income';
+  let editingEntryId = null;
   let state = loadState();
   let toastTimer;
 
@@ -77,11 +78,11 @@
     const tableWrap=document.createElement('div');tableWrap.className='daily-table-wrap';
     const table=document.createElement('table');table.className='daily-sales-table';
     const thead=document.createElement('thead');const headRow=document.createElement('tr');
-    ['Producto','Precio','Detalle'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
+    ['Producto','Precio','Detalle','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
     thead.append(headRow);table.append(thead);
     const tbody=document.createElement('tbody');
     if(!daySales.length){
-      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=3;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
+      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
     } else {
       daySales.forEach(sale=>{
         const row=document.createElement('tr');
@@ -90,7 +91,14 @@
         const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta');
         const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(sale.amount);
         const detail=document.createElement('td');detail.className='daily-table-detail';detail.textContent=sale.note||'—';
-        row.append(product,price,detail);tbody.append(row);
+        const actionsCell=document.createElement('td');actionsCell.className='daily-row-actions';
+        const editButton=document.createElement('button');editButton.type='button';editButton.textContent='Editar';editButton.addEventListener('click',()=>openEditMovement(sale));
+        const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='delete-movement';deleteButton.textContent='Borrar';deleteButton.addEventListener('click',()=>{
+          if(!confirm('¿Eliminar este movimiento? Esta acción no se puede deshacer.'))return;
+          state.entries=state.entries.filter(entry=>entry.id!==sale.id);saveState();render();renderDailySales();showToast('Movimiento eliminado.');
+        });
+        actionsCell.append(editButton,deleteButton);
+        row.append(product,price,detail,actionsCell);tbody.append(row);
       });
     }
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
@@ -122,6 +130,7 @@
   }
   function openForm(type){
     currentType=type;
+    editingEntryId=null;
     const income=type==='income';
     $('modalEyebrow').textContent=income?'REGISTRAR INGRESO':'REGISTRAR GASTO';
     $('modalTitle').textContent=income?'Registrar venta':'Agregar gasto';
@@ -140,6 +149,30 @@
     $('menuToggle').setAttribute('aria-expanded','false');
   }
   function escapeHtml(value){return String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+  function openEditMovement(entry){
+    currentType=entry.type;
+    editingEntryId=entry.id;
+    const income=entry.type==='income';
+    $('modalEyebrow').textContent='EDITAR MOVIMIENTO';
+    $('modalTitle').textContent=income?'Editar venta':'Editar gasto';
+    $('saveMovement').textContent='Guardar cambios';
+    $('productField').hidden=!income;
+    $('saleQuantity').value=String(entry.quantity||1);
+    fillProductOptions();
+    $('saleProduct').value=income?(state.products.find(p=>p.name===entry.product)?.id||''):'';
+    $('entryDate').value=entry.date||localDate();
+    $('amount').value=String(entry.amount);
+    $('amount').readOnly=income;
+    if(income){
+      const product=state.products.find(p=>p.id===$('saleProduct').value);
+      $('salePriceHint').textContent=product?money(product.price)+' por unidad · Total: '+money(product.price*(Number(entry.quantity)||1)):'El producto original ya no está en la lista. Elegí uno para actualizar el precio.';
+    }
+    $('note').value=entry.note||'';
+    $('formFeedback').textContent='';
+    $('movementModal').hidden=false;
+    $('dropdownMenu').classList.remove('open');
+    $('menuToggle').setAttribute('aria-expanded','false');
+  }
   function closeForm(){
     $('movementModal').hidden=true;
     $('movementForm').reset();
@@ -194,10 +227,22 @@
     if(!Number.isFinite(amount)||amount<=0){$('formFeedback').textContent='Ingresá un importe mayor a cero.';return;}
     if(!date){$('formFeedback').textContent='Elegí una fecha válida.';return;}
     if(currentType==='income'&&!state.products.some(p=>p.id===$('saleProduct').value)){$('formFeedback').textContent='Primero seleccioná un producto de la lista.';return;}
-    const id=window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
-    state.entries.push({id,type:currentType,amount:Math.round(amount*100)/100,product:currentType==='income'?(state.products.find(p=>p.id===$('saleProduct').value)?.name||''):'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,note:$('note').value.trim(),date,createdAt:new Date().toISOString()});
-    saveState();closeForm();render();
-    showToast((currentType==='income'?'Ingreso':'Gasto')+' registrado correctamente.');
+    const product=currentType==='income'?state.products.find(p=>p.id===$('saleProduct').value):null;
+    if(currentType==='income'&&!product){$('formFeedback').textContent='Primero seleccioná un producto de la lista.';return;}
+    const movement={type:currentType,amount:Math.round(amount*100)/100,product:product?.name||'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,note:$('note').value.trim(),date};
+    if(editingEntryId){
+      const existing=state.entries.find(entry=>entry.id===editingEntryId);
+      if(!existing){$('formFeedback').textContent='No se encontró el movimiento para editar.';return;}
+      Object.assign(existing,movement);
+      selectedSalesDate=date;
+      saveState();closeForm();render();renderDailySales();
+      showToast('Cambios guardados correctamente.');
+    }else{
+      const id=window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+      state.entries.push({id,...movement,createdAt:new Date().toISOString()});
+      saveState();closeForm();render();
+      showToast((currentType==='income'?'Ingreso':'Gasto')+' registrado correctamente.');
+    }
   });
   render();
   showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':'home');
