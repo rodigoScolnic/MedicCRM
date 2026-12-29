@@ -139,16 +139,22 @@
           const shouldOpen=actionMenu.hidden;
           document.querySelectorAll('.movement-action-menu').forEach(menu=>{menu.hidden=true;menu.remove();});
           document.querySelectorAll('.movement-menu-toggle').forEach(button=>button.setAttribute('aria-expanded','false'));
-          if(!shouldOpen){ 
+          if(shouldOpen){
             const rect=menuButton.getBoundingClientRect();
             actionMenu.hidden=false;
-            actionMenu.style.position='fixed';
-            actionMenu.style.zIndex='99999';
-            document.body.append(actionMenu);
-            actionMenu.style.top=Math.max(8,Math.min(rect.bottom+5,window.innerHeight-actionMenu.offsetHeight-8))+'px';
-            actionMenu.style.left=Math.max(8,Math.min(rect.right-actionMenu.offsetWidth,window.innerWidth-actionMenu.offsetWidth-8))+'px';
+            actionMenu.style.cssText='position:fixed!important;display:block!important;visibility:visible!important;z-index:2147483647!important;min-width:154px;background:#fff;border:1px solid #e5ddf3;border-radius:10px;padding:5px;box-shadow:0 10px 28px #30204420;text-align:left;';
+            document.body.appendChild(actionMenu);
+            const menuRect=actionMenu.getBoundingClientRect();
+            const top=Math.max(8,Math.min(rect.bottom+5,window.innerHeight-menuRect.height-8));
+            const left=Math.max(8,Math.min(rect.right-menuRect.width,window.innerWidth-menuRect.width-8));
+            actionMenu.style.top=top+'px';
+            actionMenu.style.left=left+'px';
             menuButton.setAttribute('aria-expanded','true');
-          }else{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');}
+          }else{
+            actionMenu.hidden=true;
+            actionMenu.remove();
+            menuButton.setAttribute('aria-expanded','false');
+          }
         });
         actionWrap.append(menuButton,actionMenu);actionsCell.append(actionWrap);
         row.append(customer,product,price,paidCell,debtCell,actionsCell);tbody.append(row);
