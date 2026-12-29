@@ -245,3 +245,11 @@ button,input,select{font:inherit}
   border-color: #c9b5ed !important;
   box-shadow: 0 0 0 3px #c9b5ed24 !important;
 }
+
+
+/* Acciones para editar y borrar movimientos del historial */
+.daily-row-actions{white-space:nowrap;min-width:132px}
+.daily-row-actions button{padding:7px 9px;border:1px solid #dfe8eb;border-radius:7px;background:#fff;color:#536477;font-size:10px;font-weight:700;cursor:pointer}
+.daily-row-actions button+button{margin-left:6px}
+.daily-row-actions button.delete-movement{border-color:#f1d9d5;background:#fff8f6;color:var(--red)}
+@media(max-width:520px){.daily-row-actions{min-width:118px}.daily-row-actions button{padding:7px 8px;font-size:10px}.daily-row-actions button+button{margin-left:3px}}
