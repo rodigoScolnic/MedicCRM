@@ -173,25 +173,27 @@
     const svg=$('monthlyChart');svg.replaceChildren();
     const ns='http://www.w3.org/2000/svg',width=900,height=360,left=68,right=18,top=24,bottom=58;
     const plotWidth=width-left-right,plotHeight=height-top-bottom;
-    const maxValue=Math.max(1,...points.flatMap(item=>[item.income,item.expense]));
-    const magnitude=Math.pow(10,Math.floor(Math.log10(maxValue)));
-    const max=Math.ceil(maxValue/(magnitude/2))*(magnitude/2)||1;
+    const values=points.map(item=>item.income-item.expense);
+    const low=Math.min(0,...values),high=Math.max(0,...values);
+    const span=Math.max(1,high-low);
+    const padding=span*.12;
+    const min=low-padding,max=high+padding;
+    const y=value=>top+(max-value)/(max-min)*plotHeight;
+    const x=index=>left+(points.length===1?plotWidth/2:plotWidth*index/(points.length-1));
     const make=(tag,attrs)=>{const node=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));svg.append(node);return node;};
-    const label=(x,y,value,attrs={})=>{const node=make('text',{x,y,...attrs});node.textContent=value;return node;};
+    const label=(xPos,yPos,value,attrs={})=>{const node=make('text',{x:xPos,y:yPos,...attrs});node.textContent=value;return node;};
     for(let i=0;i<=4;i++){
-      const value=max*i/4,y=top+plotHeight-(value/max)*plotHeight;
-      make('line',{x1:left,y1:y,x2:width-right,y2:y,stroke:'#e8edf0','stroke-width':1});
-      label(left-10,y+4,money(value),{fill:'#8794a2','font-size':11,'text-anchor':'end'});
+      const value=max-(max-min)*i/4,position=y(value);
+      make('line',{x1:left,y1:position,x2:width-right,y2:position,stroke:value===0?'#aab4bf':'#e8edf0','stroke-width':value===0?1.5:1});
+      label(left-10,position+4,money(value),{fill:'#8794a2','font-size':11,'text-anchor':'end'});
     }
-    const groupWidth=plotWidth/points.length,barWidth=Math.max(2,Math.min(mode==='day'?9:18,groupWidth*.28));
+    const path=points.map((item,index)=>(index?'L':'M')+' '+x(index)+' '+y(values[index])).join(' ');
+    if(points.length>1)make('path',{d:path,fill:'none',stroke:'#8b65c7','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'});
     points.forEach((item,index)=>{
-      const center=left+groupWidth*(index+.5);
-      [[item.income,'#20a783',-barWidth-2],[item.expense,'#df8172',2]].forEach(([value,color,offset])=>{
-        const barHeight=(value/max)*plotHeight;
-        make('rect',{x:center+offset,y:top+plotHeight-barHeight,width:barWidth,height:Math.max(value?2:0,barHeight),rx:3,fill:color});
-      });
+      const value=values[index],cx=x(index),cy=y(value);
+      make('circle',{cx,cy,r:mode==='day'?3.5:5,fill:'#8b65c7',stroke:'#fff','stroke-width':2});
       const showLabel=mode!=='day'||points.length<=16||index%2===0||index===points.length-1;
-      if(showLabel)label(center,top+plotHeight+27,item.label,{fill:'#687888','font-size':mode==='year'?10:11,'text-anchor':'middle'});
+      if(showLabel)label(cx,top+plotHeight+27,item.label,{fill:'#687888','font-size':mode==='year'?10:11,'text-anchor':'middle'});
     });
     $('chartEmpty').hidden=points.some(item=>item.income||item.expense);
     $('chartEmpty').textContent='No hay movimientos registrados para este período.';
