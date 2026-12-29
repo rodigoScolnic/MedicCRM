@@ -90,17 +90,18 @@
         <p>Visualizá el balance neto: ingresos menos egresos.</p>
       </section>
       <section class="chart-filters-panel" aria-label="Filtros de gráficos">
+        <div class="chart-filters">
+          <div class="chart-filter-field"><label for="chartPeriod">Ver por</label><select id="chartPeriod"><option value="day">Día</option><option value="month" selected>Mes</option><option value="year">Año</option></select></div>
+          <div class="chart-filter-field" id="chartYearField"><label for="chartYear">Año</label><select id="chartYear"></select></div>
+          <div class="chart-filter-field" id="chartMonthField" hidden><label for="chartMonth">Mes</label><select id="chartMonth"><option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option></select></div>
+        </div>
       </section>
       <nav class="chart-tabs" aria-label="Elegir gráfico">
         <button type="button" class="chart-tab active" id="chartTabBalance" aria-pressed="true">Balance neto</button>
         <button type="button" class="chart-tab" id="chartTabIncomeExpense" aria-pressed="false">Ingresos y egresos</button>
       </nav>
       <section class="chart-panel">
-        <div class="chart-filters">
-          <div class="chart-filter-field"><label for="chartPeriod">Ver por</label><select id="chartPeriod"><option value="day">Día</option><option value="month" selected>Mes</option><option value="year">Año</option></select></div>
-          <div class="chart-filter-field" id="chartYearField"><label for="chartYear">Año</label><select id="chartYear"></select></div>
-          <div class="chart-filter-field" id="chartMonthField" hidden><label for="chartMonth">Mes</label><select id="chartMonth"><option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option></select></div>
-        </div>
+
         <div class="chart-legend"><span><i class="legend-balance"></i>Balance neto</span></div>
         <div class="chart-scroll"><svg id="monthlyChart" viewBox="0 0 900 360" role="img" aria-label="Gráfico de balance neto: ingresos menos egresos"></svg></div>
         <p class="chart-empty" id="chartEmpty" hidden>No hay movimientos registrados para este año.</p>
