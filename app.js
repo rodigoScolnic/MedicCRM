@@ -257,16 +257,22 @@
     const printWindow=window.open('','_blank');if(printWindow){printWindow.document.open();printWindow.document.write(html);printWindow.document.close();}
     showToast('Comprobante descargado. Podés guardarlo también como PDF al imprimir.');
   }
+  let paymentEntry=null;
   function registerPayment(entry){
+    paymentEntry=entry;
     const balance=Math.max(0,Number(entry.amount)-Number(entry.paidAmount??entry.amount));
-    const raw=prompt('Saldo pendiente: '+money(balance)+'\\n¿Cuánto abonó el cliente ahora?');
-    if(raw===null)return;
-    const payment=Number(raw.replace(',','.'));
-    if(!Number.isFinite(payment)||payment<=0||payment>balance){alert('Ingresá un monto mayor a cero y no superior al saldo pendiente.');return;}
-    entry.paidAmount=Math.round((Number(entry.paidAmount??entry.amount)+payment)*100)/100;
-    entry.lastPaymentDate=localDate();
-    saveState();renderDailySales();render();renderDebtors();
-    downloadReceipt({...entry,paidAmount:entry.paidAmount,paymentAmount:payment});
+    $('paymentPendingAmount').textContent=money(balance);
+    $('paymentCustomer').textContent=entry.customer||'Cliente sin nombre';
+    $('paymentAmount').value='';
+    $('paymentFeedback').textContent='';
+    $('paymentModal').hidden=false;
+    $('paymentAmount').focus();
+  }
+  function closePaymentModal(){
+    $('paymentModal').hidden=true;
+    $('paymentForm').reset();
+    $('paymentFeedback').textContent='';
+    paymentEntry=null;
   }
   function setChartTab(tab){
     const balance=tab==='balance';
@@ -505,6 +511,23 @@
     saveState();closeProductModal();renderCatalog();fillProductOptions();
     showToast('Producto actualizado correctamente.');
   });
+  $('closePaymentModal').addEventListener('click',closePaymentModal);
+  $('paymentModal').addEventListener('click',event=>{if(event.target===$('paymentModal'))closePaymentModal();});
+  $('paymentForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!paymentEntry)return;
+    const balance=Math.max(0,Number(paymentEntry.amount)-Number(paymentEntry.paidAmount??paymentEntry.amount));
+    const payment=Number($('paymentAmount').value);
+    if(!Number.isFinite(payment)||payment<=0||payment>balance){
+      $('paymentFeedback').textContent='Ingresá un monto mayor a cero y no superior al saldo pendiente.';
+      return;
+    }
+    paymentEntry.paidAmount=Math.round((Number(paymentEntry.paidAmount??paymentEntry.amount)+payment)*100)/100;
+    paymentEntry.lastPaymentDate=localDate();
+    const receiptEntry={...paymentEntry,paidAmount:paymentEntry.paidAmount,paymentAmount:payment};
+    saveState();closePaymentModal();renderDailySales();render();renderDebtors();
+    downloadReceipt(receiptEntry);
+  });
   $('closeProductEditModal').addEventListener('click',closeProductModal);
   $('productEditModal').addEventListener('click',event=>{if(event.target===$('productEditModal'))closeProductModal();});
   $('saleProduct').addEventListener('change',updateSaleAmount);
@@ -530,7 +553,7 @@
   $('registerExpense').addEventListener('click',()=>openForm('expense'));
   $('closeModal').addEventListener('click',closeForm);
   $('movementModal').addEventListener('click',event=>{if(event.target===$('movementModal'))closeForm();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeForm();$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');}});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeForm();closePaymentModal();$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');}});
   document.addEventListener('click',event=>{
     if(!$('dropdownMenu').contains(event.target)&&!$('menuToggle').contains(event.target)){
       $('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');
