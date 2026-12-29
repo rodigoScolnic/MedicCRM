@@ -213,6 +213,24 @@
       </form>
     </section>
   </div>
+  <div class="modal-backdrop" id="paymentModal" hidden>
+    <section class="modal payment-modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+      <button class="modal-close" id="closePaymentModal" type="button" aria-label="Cerrar">×</button>
+      <p class="eyebrow">REGISTRAR PAGO</p>
+      <h2 id="paymentModalTitle">Registrar pago</h2>
+      <div class="payment-pending-summary">
+        <span>Pago pendiente</span>
+        <strong id="paymentPendingAmount">$ 0</strong>
+      </div>
+      <p class="payment-customer-name" id="paymentCustomer"></p>
+      <form id="paymentForm">
+        <label for="paymentAmount">Pago cliente</label>
+        <div class="amount-input"><span>$</span><input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="Ingresá el monto" required inputmode="decimal"></div>
+        <p class="form-feedback" id="paymentFeedback" aria-live="polite"></p>
+        <button class="primary-button modal-submit" type="submit">Confirmar pago</button>
+      </form>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
