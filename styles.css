@@ -422,3 +422,8 @@ body{background:var(--bg);color:var(--ink)}
 .debtors-table .debtor-table-actions button{padding:7px 9px;border:1px solid #e4def1;border-radius:7px;background:#fff;color:#625879;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
 .debtors-table .debtor-table-actions .payment-button{background:#f2ecff;border-color:#d9cafa;color:#7046c7}
 .debtors-table .debtor-table-actions .delete-movement{border-color:#f1d9d5;background:#fff8f6;color:var(--red)}
+
+/* Acceso secundario para registrar gastos */
+.sales-panel>.expense-button{display:block;width:100%;height:42px;margin-top:10px;border:1px solid #f0d5d5;border-radius:10px;background:#fff7f6;color:#c65358;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,transform .18s}
+.sales-panel>.expense-button:hover{background:#ffefed;transform:translateY(-1px)}
+.sales-panel>.expense-button span{font-size:18px;vertical-align:-1px;margin-right:5px}
