@@ -99,11 +99,11 @@
     const tableWrap=document.createElement('div');tableWrap.className='daily-table-wrap';
     const table=document.createElement('table');table.className='daily-sales-table';
     const thead=document.createElement('thead');const headRow=document.createElement('tr');
-    ['Producto','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
+    ['Cliente','Producto','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
     thead.append(headRow);table.append(thead);
     const tbody=document.createElement('tbody');
     if(!daySales.length){
-      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
+      const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=6;cell.className='daily-table-empty';cell.textContent='No hay movimientos registrados para este día.';row.append(cell);tbody.append(row);
     } else {
       daySales.forEach(sale=>{
         const row=document.createElement('tr');
@@ -112,7 +112,8 @@
         const debt=isExpense?0:Math.max(0,Number(sale.amount)-paid);
         if(isExpense)row.className='daily-expense-row';
         else if(debt>0)row.className='daily-debtor-row';
-        const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta')+(sale.customer?' · '+sale.customer:'');
+        const customer=document.createElement('td');customer.className='daily-table-customer';customer.textContent=isExpense?'—':(sale.customer||'—');
+        const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta');
         const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(sale.amount);
         const paidCell=document.createElement('td');paidCell.textContent=isExpense?'—':money(paid);
         const debtCell=document.createElement('td');debtCell.textContent=isExpense?'—':money(debt);if(debt>0)debtCell.className='daily-table-price';
@@ -128,7 +129,7 @@
           state.entries=state.entries.filter(entry=>entry.id!==sale.id);saveState();render();renderDailySales();showToast('Movimiento eliminado.');
         });
         actionsCell.append(editButton,deleteButton);
-        row.append(product,price,paidCell,debtCell,actionsCell);tbody.append(row);
+        row.append(customer,product,price,paidCell,debtCell,actionsCell);tbody.append(row);
       });
     }
     table.append(tbody);tableWrap.append(table);list.append(tableWrap);
