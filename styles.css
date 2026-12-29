@@ -364,3 +364,29 @@ body{background:var(--bg);color:var(--ink)}
 .chart-filter-field select:focus,.chart-toolbar select:focus,.daily-sales-select:focus{outline:0;border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa24}
 .chart-tabs{background:#f3effb;border-color:#e8e1f4}
 .chart-tab.active{color:#8056d9;box-shadow:0 2px 8px #8056d920}
+
+
+/* Ventas con saldo pendiente y comprobantes */
+#saleCustomer{width:100%;height:42px;padding:0 11px;border:1px solid #ded2fa;border-radius:8px;background:#fff;color:#405266;font-size:12px}
+#saleCustomer:focus{outline:0;border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa24}
+#paidAmountField{margin-top:14px}
+#paidAmountField .amount-input{border-color:#ded2fa}
+#paidAmountField .amount-input:focus-within{border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa24}
+#debtPreview{margin:7px 0 0;color:#8056d9}
+.debtors-panel{margin:0 0 22px;padding:18px 20px;border:1px solid #e8dcff;border-radius:14px;background:#f5f0ff}
+.debtors-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.debtors-heading h3{margin:0;color:#40365c;font:800 16px Manrope,sans-serif}
+.debtors-heading span{color:#8056d9;font-size:11px;font-weight:700}
+.debtors-list{display:grid;gap:8px}
+.debtor-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e4d8fb;border-radius:10px;background:#fff}
+.debtor-item strong{display:block;color:#40365c;font-size:12px}
+.debtor-item small{display:block;margin-top:4px;color:#887da0;font-size:10px}
+.debtor-item b{color:#8056d9;font:800 14px Manrope,sans-serif;white-space:nowrap}
+.debtors-empty{margin:0;color:#887da0;font-size:12px}
+.daily-debtor-row{background:#f5f0ff!important}
+.daily-debtor-row td{color:#594779}
+.daily-debtor-row .daily-table-price{color:#8056d9!important}
+.daily-row-actions{min-width:210px}
+.daily-row-actions button.receipt-button{border-color:#ded2fa;background:#f5f0ff;color:#8056d9}
+.daily-row-actions button.payment-button{border-color:#d9eee5;background:#effaf5;color:#16815f}
+@media(max-width:520px){.debtors-panel{padding:15px}.daily-row-actions{min-width:210px}}
