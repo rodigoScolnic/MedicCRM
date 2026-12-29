@@ -479,3 +479,11 @@ body{background:var(--bg);color:var(--ink)}
   .daily-date-toolbar .daily-date-tabs{gap:6px;padding-bottom:9px}
   .daily-date-toolbar .today-shortcut{padding:8px 10px}
 }
+
+
+/* Modal para registrar pagos de clientes */
+.payment-pending-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:15px 16px;border:1px solid #e5dcf7;border-radius:11px;background:#f6f2ff}
+.payment-pending-summary span{color:#625879;font-size:12px;font-weight:700}
+.payment-pending-summary strong{color:#8056d9;font:800 19px Manrope,sans-serif;white-space:nowrap}
+.payment-customer-name{margin:0 0 15px;color:#898397;font-size:12px}
+.payment-modal #paymentAmount{min-width:0}
