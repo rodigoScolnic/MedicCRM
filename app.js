@@ -8,6 +8,7 @@
   };
   let currentType = 'income';
   let editingEntryId = null;
+  let editingProductId = null;
   let state = loadState();
   let toastTimer;
 
@@ -27,10 +28,23 @@
       const item=document.createElement('div');item.className='catalog-card';
       const info=document.createElement('div');const name=document.createElement('strong');name.textContent=product.name;const price=document.createElement('span');price.textContent=money(product.price);info.append(name,price);
       const actions=document.createElement('div');actions.className='catalog-actions';
-      const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>{const nameValue=prompt('Nombre del producto:',product.name);if(nameValue===null)return;const priceValue=prompt('Precio:',String(product.price));if(priceValue===null)return;const priceNumber=Number(priceValue);if(!nameValue.trim()||!Number.isFinite(priceNumber)||priceNumber<=0){showToast('Ingresá un nombre y un precio válido.');return;}product.name=nameValue.trim();product.price=priceNumber;saveState();renderCatalog();fillProductOptions();});
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>openEditProduct(product));
       const remove=document.createElement('button');remove.type='button';remove.className='delete-product';remove.textContent='Eliminar';remove.addEventListener('click',()=>{if(!confirm('¿Eliminar '+product.name+' de la lista?'))return;state.products=state.products.filter(p=>p.id!==product.id);saveState();renderCatalog();fillProductOptions();});
       actions.append(edit,remove);item.append(info,actions);list.append(item);
     });
+  }
+  function openEditProduct(product){
+    editingProductId=product.id;
+    $('editProductName').value=product.name;
+    $('editProductPrice').value=String(product.price);
+    $('productFormFeedback').textContent='';
+    $('productEditModal').hidden=false;
+    $('editProductName').focus();
+  }
+  function closeProductModal(){
+    $('productEditModal').hidden=true;
+    $('productEditForm').reset();
+    editingProductId=null;
   }
   function fillProductOptions(){
     const select=$('saleProduct');const selected=select.value;select.replaceChildren(new Option('Seleccioná un producto',''));
@@ -140,7 +154,7 @@
     fillProductOptions();
     $('entryDate').value=localDate();
     $('amount').value='';
-    $('amount').readOnly=income;
+    $('amount').readOnly=false;
     $('note').value='';
     $('formFeedback').textContent='';
     $('movementModal').hidden=false;
@@ -162,7 +176,7 @@
     $('saleProduct').value=income?(state.products.find(p=>p.name===entry.product)?.id||''):'';
     $('entryDate').value=entry.date||localDate();
     $('amount').value=String(entry.amount);
-    $('amount').readOnly=income;
+    $('amount').readOnly=false;
     if(income){
       const product=state.products.find(p=>p.id===$('saleProduct').value);
       $('salePriceHint').textContent=product?money(product.price)+' por unidad · Total: '+money(product.price*(Number(entry.quantity)||1)):'El producto original ya no está en la lista. Elegí uno para actualizar el precio.';
@@ -202,6 +216,20 @@
   $('navProducts').addEventListener('click',()=>navigate('products'));
   $('openCatalog').addEventListener('click',()=>{navigate('products');$('dropdownMenu').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');});
   $('productForm').addEventListener('submit',event=>{event.preventDefault();const name=$('newProductName').value.trim();const price=Number($('newProductPrice').value);if(!name||!Number.isFinite(price)||price<=0)return;state.products.push({id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name,price:Math.round(price*100)/100});saveState();$('productForm').reset();renderCatalog();fillProductOptions();showToast('Producto agregado a la lista.');});
+  $('productEditForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const product=state.products.find(item=>item.id===editingProductId);
+    const name=$('editProductName').value.trim();
+    const price=Number($('editProductPrice').value);
+    if(!product){$('productFormFeedback').textContent='No se encontró el producto.';return;}
+    if(!name){$('productFormFeedback').textContent='Ingresá un nombre.';return;}
+    if(!Number.isFinite(price)||price<=0){$('productFormFeedback').textContent='Ingresá un precio válido.';return;}
+    product.name=name;product.price=Math.round(price*100)/100;
+    saveState();closeProductModal();renderCatalog();fillProductOptions();
+    showToast('Producto actualizado correctamente.');
+  });
+  $('closeProductEditModal').addEventListener('click',closeProductModal);
+  $('productEditModal').addEventListener('click',event=>{if(event.target===$('productEditModal'))closeProductModal();});
   $('saleProduct').addEventListener('change',updateSaleAmount);
   $('saleQuantity').addEventListener('input',updateSaleAmount);
   $('menuToggle').addEventListener('click',()=>{
