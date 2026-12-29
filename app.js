@@ -150,6 +150,7 @@
     if(location.hash===target)showRoute(route);else location.hash=target;
   }
   function showRoute(route){
+    window.scrollTo({top:0,left:0,behavior:'instant'});
     const sales=route==='sales';
     const products=route==='products';
     $('dashboardPage').hidden=sales||products;
