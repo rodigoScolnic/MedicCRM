@@ -99,7 +99,7 @@
     const tableWrap=document.createElement('div');tableWrap.className='daily-table-wrap';
     const table=document.createElement('table');table.className='daily-sales-table';
     const thead=document.createElement('thead');const headRow=document.createElement('tr');
-    ['Cliente','Producto','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
+    ['Cliente / Motivo','Producto','Total','Pagado','Pendiente','Acciones'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headRow.append(th);});
     thead.append(headRow);table.append(thead);
     const tbody=document.createElement('tbody');
     if(!daySales.length){
@@ -112,7 +112,7 @@
         const debt=isExpense?0:Math.max(0,Number(sale.amount)-paid);
         if(isExpense)row.className='daily-expense-row';
         else if(debt>0)row.className='daily-debtor-row';
-        const customer=document.createElement('td');customer.className='daily-table-customer';customer.textContent=isExpense?'—':(sale.customer||'—');
+        const customer=document.createElement('td');customer.className='daily-table-customer';customer.textContent=sale.customer||'—';
         const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta');
         const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(sale.amount);
         const paidCell=document.createElement('td');paidCell.textContent=isExpense?'—':money(paid);
@@ -325,6 +325,8 @@
     $('productField').hidden=!income;
     $('paidAmountField').hidden=!income;
     $('amountLabel').textContent=income?'Total de la venta':'Importe';
+    $('saleCustomerLabel').textContent=income?'Cliente':'Motivo';
+    $('saleCustomer').placeholder=income?'Nombre del cliente':'Ej. Combustible, alquiler, mercadería';
     $('saleQuantity').value='1';
     $('saleCustomer').value='';
     $('paidAmount').value='';
@@ -350,6 +352,8 @@
     $('productField').hidden=!income;
     $('paidAmountField').hidden=!income;
     $('amountLabel').textContent=income?'Total de la venta':'Importe';
+    $('saleCustomerLabel').textContent=income?'Cliente':'Motivo';
+    $('saleCustomer').placeholder=income?'Nombre del cliente':'Ej. Combustible, alquiler, mercadería';
     $('saleQuantity').value=String(entry.quantity||1);
     $('saleCustomer').value=entry.customer||'';
     $('paidAmount').value=income?String(entry.paidAmount??entry.amount):'';
@@ -468,7 +472,7 @@
     if(currentType==='income'&&!product){$('formFeedback').textContent='Primero seleccioná un producto de la lista.';return;}
     const paidAmount=currentType==='income'?Number($('paidAmount').value||0):amount;
     if(currentType==='income'&&(!Number.isFinite(paidAmount)||paidAmount<0||paidAmount>amount)){$('formFeedback').textContent='El monto pagado debe estar entre cero y el total de la venta.';return;}
-    const movement={type:currentType,amount:Math.round(amount*100)/100,paidAmount:Math.round(paidAmount*100)/100,customer:currentType==='income'?$('saleCustomer').value.trim():'',product:product?.name||'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,date};
+    const movement={type:currentType,amount:Math.round(amount*100)/100,paidAmount:Math.round(paidAmount*100)/100,customer:$('saleCustomer').value.trim(),product:product?.name||'',quantity:currentType==='income'?Math.max(1,Number($('saleQuantity').value)||1):1,date};
     if(editingEntryId){
       const existing=state.entries.find(entry=>entry.id===editingEntryId);
       if(!existing){$('formFeedback').textContent='No se encontró el movimiento para editar.';return;}
