@@ -379,7 +379,7 @@
     $('productsPage').hidden=!products;
     $('chartPage').hidden=!chart;
     $('debtorsPage').hidden=!debtors;
-    $('navHome').classList.toggle('active',!sales&&!products&&!chart);
+    $('navHome').classList.toggle('active',!sales&&!products&&!chart&&!debtors);
     $('navDailySales').classList.toggle('active',sales);
     $('navProducts').classList.toggle('active',products);
     $('navChart').classList.toggle('active',chart);
