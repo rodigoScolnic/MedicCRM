@@ -116,7 +116,7 @@
         else if(debt>0)row.className='daily-debtor-row';
         const customer=document.createElement('td');customer.className='daily-table-customer';customer.textContent=sale.customer||'—';
         const product=document.createElement('td');product.className='daily-table-product';product.textContent=isExpense?'Gasto':(sale.product||'Venta');
-        const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(saleTotal);
+        const price=document.createElement('td');price.className='daily-table-price'+(isExpense?' daily-expense-price':'');price.textContent=(isExpense?'−':'')+money(!isExpense&&debt>0?paid:saleTotal);
         const actionsCell=document.createElement('td');actionsCell.className='daily-row-actions';
         const actionWrap=document.createElement('div');actionWrap.className='movement-actions';
         const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='movement-menu-toggle';menuButton.textContent='⋮';menuButton.setAttribute('aria-label','Opciones del movimiento');menuButton.setAttribute('aria-expanded','false');
