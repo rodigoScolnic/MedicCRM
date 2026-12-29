@@ -87,18 +87,22 @@
       <section class="chart-page-intro">
         <p class="eyebrow">ANÁLISIS</p>
         <h2>Gráfico de movimientos</h2>
-        <p>Comparación mensual de ingresos y gastos registrados.</p>
+        <p>Consultá tus ingresos y gastos por día, mes o año.</p>
       </section>
       <section class="chart-panel">
-        <div class="chart-toolbar"><label for="chartYear">Año</label><select id="chartYear"></select></div>
+        <div class="chart-filters">
+          <div class="chart-filter-field"><label for="chartPeriod">Ver por</label><select id="chartPeriod"><option value="day">Día</option><option value="month" selected>Mes</option><option value="year">Año</option></select></div>
+          <div class="chart-filter-field" id="chartYearField"><label for="chartYear">Año</label><select id="chartYear"></select></div>
+          <div class="chart-filter-field" id="chartMonthField" hidden><label for="chartMonth">Mes</label><select id="chartMonth"><option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option></select></div>
+        </div>
         <div class="chart-legend"><span><i class="legend-income"></i>Ingresos</span><span><i class="legend-expense"></i>Gastos</span></div>
         <div class="chart-scroll"><svg id="monthlyChart" viewBox="0 0 900 360" role="img" aria-label="Gráfico mensual de ingresos y gastos"></svg></div>
         <p class="chart-empty" id="chartEmpty" hidden>No hay movimientos registrados para este año.</p>
       </section>
       <section class="chart-totals">
-        <article><span>Ingresos del año</span><strong id="chartIncomeTotal">$ 0</strong></article>
-        <article><span>Gastos del año</span><strong id="chartExpenseTotal">$ 0</strong></article>
-        <article><span>Balance neto</span><strong id="chartBalanceTotal">$ 0</strong></article>
+        <article><span id="chartIncomeLabel">Ingresos del año</span><strong id="chartIncomeTotal">$ 0</strong></article>
+        <article><span id="chartExpenseLabel">Gastos del año</span><strong id="chartExpenseTotal">$ 0</strong></article>
+        <article><span id="chartBalanceLabel">Balance neto</span><strong id="chartBalanceTotal">$ 0</strong></article>
       </section>
     </main>
     <main class="products-page" id="productsPage" hidden>
