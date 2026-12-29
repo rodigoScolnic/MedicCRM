@@ -253,3 +253,9 @@ button,input,select{font:inherit}
 .daily-row-actions button+button{margin-left:6px}
 .daily-row-actions button.delete-movement{border-color:#f1d9d5;background:#fff8f6;color:var(--red)}
 @media(max-width:520px){.daily-row-actions{min-width:118px}.daily-row-actions button{padding:7px 8px;font-size:10px}.daily-row-actions button+button{margin-left:3px}}
+
+
+/* Modal de edición de productos */
+.product-edit-modal{max-height:min(88vh,720px);overflow:auto}
+.product-edit-modal form>input{width:100%;height:44px;padding:0 11px;border:1px solid #e1e8ec;border-radius:8px;background:#fff;color:#405266;font-size:13px}
+.product-edit-modal form>input:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px #27b99a18}
