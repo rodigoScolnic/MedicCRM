@@ -27,10 +27,32 @@
     state.products.forEach(product=>{
       const item=document.createElement('div');item.className='catalog-card';
       const info=document.createElement('div');const name=document.createElement('strong');name.textContent=product.name;const price=document.createElement('span');price.textContent=money(product.price);info.append(name,price);
-      const actions=document.createElement('div');actions.className='catalog-actions';
-      const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>openEditProduct(product));
-      const remove=document.createElement('button');remove.type='button';remove.className='delete-product';remove.textContent='Eliminar';remove.addEventListener('click',()=>{if(!confirm('¿Eliminar '+product.name+' de la lista?'))return;state.products=state.products.filter(p=>p.id!==product.id);saveState();renderCatalog();fillProductOptions();});
-      actions.append(edit,remove);item.append(info,actions);list.append(item);
+      const actions=document.createElement('div');actions.className='catalog-actions movement-actions';
+      const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='movement-menu-toggle';menuButton.textContent='⋮';menuButton.setAttribute('aria-label','Opciones del producto');menuButton.setAttribute('aria-expanded','false');
+      const actionMenu=document.createElement('div');actionMenu.className='movement-action-menu';actionMenu.hidden=true;
+      const addAction=(label,className,handler)=>{
+        const button=document.createElement('button');button.type='button';button.className=className||'';button.textContent=label;
+        button.addEventListener('click',()=>{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');handler();});
+        actionMenu.append(button);
+      };
+      addAction('Editar','',()=>openEditProduct(product));
+      addAction('Eliminar','delete-movement',()=>{if(!confirm('¿Eliminar '+product.name+' de la lista?'))return;state.products=state.products.filter(p=>p.id!==product.id);saveState();renderCatalog();fillProductOptions();});
+      menuButton.addEventListener('click',()=>{
+        const shouldOpen=actionMenu.hidden;
+        document.querySelectorAll('.movement-action-menu').forEach(menu=>{menu.hidden=true;menu.remove();});
+        document.querySelectorAll('.movement-menu-toggle').forEach(button=>button.setAttribute('aria-expanded','false'));
+        if(shouldOpen){
+          const rect=menuButton.getBoundingClientRect();
+          actionMenu.hidden=false;
+          actionMenu.style.cssText='position:fixed!important;display:block!important;visibility:visible!important;z-index:2147483647!important;min-width:154px;background:#fff;border:1px solid #e5ddf3;border-radius:10px;padding:5px;box-shadow:0 10px 28px #30204420;text-align:left;';
+          document.body.appendChild(actionMenu);
+          const menuRect=actionMenu.getBoundingClientRect();
+          actionMenu.style.top=Math.max(8,Math.min(rect.bottom+5,window.innerHeight-menuRect.height-8))+'px';
+          actionMenu.style.left=Math.max(8,Math.min(rect.right-menuRect.width,window.innerWidth-menuRect.width-8))+'px';
+          menuButton.setAttribute('aria-expanded','true');
+        }else{actionMenu.hidden=true;actionMenu.remove();menuButton.setAttribute('aria-expanded','false');}
+      });
+      actions.append(menuButton,actionMenu);item.append(info,actions);list.append(item);
     });
   }
   function openEditProduct(product){
