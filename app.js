@@ -85,7 +85,7 @@
     const histories=state.clinicalHistories||[];
     const query=($('clinicalPatientSearch')?.value||'').trim().toLocaleLowerCase('es');
     const normalized=value=>String(value??'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
-    const filtered=histories.filter(patient=>[patient.fullName,patient.dni,patient.email,patient.phone,patient.city].some(value=>normalized(value).includes(normalized(query))));
+    const filtered=histories.filter(patient=>[patient.fullName,patient.dni].some(value=>normalized(value).includes(normalized(query))));
     $('clinicalHistoryCount').textContent=query?filtered.length+' de '+histories.length+' registros':histories.length+' registro'+(histories.length===1?'':'s');
     if(!filtered.length){
       const empty=document.createElement('p');empty.className='clinical-histories-empty';empty.textContent=query?'No se encontraron pacientes con esa búsqueda.':'Todavía no hay historias clínicas cargadas.';list.append(empty);return;
