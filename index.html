@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=18">
-  <script src="app.js?v=22" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+  <script src="app.js?v=23" defer></script>
 </head>
 <body>
   <main class="login-screen" id="loginScreen">
@@ -18,8 +19,8 @@
       <h1 id="loginTitle">Bienvenida</h1>
       <p class="login-subtitle">Ingresá para continuar</p>
       <form id="loginForm" autocomplete="on">
-        <label for="loginUsername">Usuario</label>
-        <input id="loginUsername" name="username" type="text" placeholder="Usuario" autocomplete="username" required>
+        <label for="loginUsername">Correo electrónico</label>
+        <input id="loginUsername" name="email" type="email" placeholder="correo@ejemplo.com" autocomplete="username" required>
         <label for="loginPassword">Contraseña</label>
         <input id="loginPassword" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
         <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
@@ -37,6 +38,7 @@
       <nav class="dropdown-menu" id="dropdownMenu" aria-label="Acciones">
         <button type="button" id="openDebtors"><span class="menu-symbol expense-symbol">$</span>Deudores</button>
         <button type="button" id="openClinicalHistories"><span class="menu-symbol">✚</span>Historias clínicas</button>
+        <button type="button" id="signOutButton">Cerrar sesión</button>
       </nav>
     </header>
 
