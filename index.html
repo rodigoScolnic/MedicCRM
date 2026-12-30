@@ -36,6 +36,7 @@
       <div class="header-spacer" aria-hidden="true"></div>
       <nav class="dropdown-menu" id="dropdownMenu" aria-label="Acciones">
         <button type="button" id="openDebtors"><span class="menu-symbol expense-symbol">$</span>Deudores</button>
+        <button type="button" id="openClinicalHistories"><span class="menu-symbol">✚</span>Historias clínicas</button>
       </nav>
     </header>
 
@@ -106,6 +107,19 @@
       <section class="debtors-panel" aria-label="Lista de deudores">
         <div class="debtors-heading"><h3>Deudores</h3><span>Saldo pendiente</span></div>
         <div id="debtorsList" class="debtors-list"></div>
+      </section>
+    </main>
+    <main class="clinical-histories-page" id="clinicalHistoriesPage" hidden>
+      <section class="clinical-page-intro">
+        <p class="eyebrow">AD INTEGRUM · PACIENTES</p>
+        <h2>Historias clínicas</h2>
+        <p>Consultá las historias clínicas cargadas.</p>
+      </section>
+      <section class="clinical-histories-panel" aria-label="Historias clínicas cargadas">
+        <div class="clinical-histories-heading"><h3>Historias cargadas</h3><span id="clinicalHistoryCount">0 registros</span></div>
+        <div id="clinicalHistoriesList" class="clinical-histories-list">
+          <p class="clinical-histories-empty">Todavía no hay historias clínicas cargadas.</p>
+        </div>
       </section>
     </main>
     <main class="chart-page" id="chartPage" hidden>
