@@ -116,10 +116,12 @@
         list.querySelectorAll('.clinical-history-menu-toggle').forEach(other=>other.setAttribute('aria-expanded','false'));
         menu.hidden=!willOpen;menuButton.setAttribute('aria-expanded',String(willOpen));
       });
-      menuWrap.append(menuButton,menu);top.append(heading,menuWrap);
       const details=document.createElement('p');
       details.textContent=[patient.age!==''&&patient.age!==null?patient.age+' años':'',patient.city,patient.coverage,patient.plan].filter(Boolean).join(' · ');
-      card.append(top,details);list.append(card);
+      const openButton=document.createElement('button');openButton.type='button';openButton.className='clinical-history-open-button';openButton.setAttribute('aria-label','Ver historia clínica completa de '+patient.fullName);
+      openButton.append(heading,details);openButton.addEventListener('click',()=>openCompleteClinicalHistory(patient));
+      menuWrap.append(menuButton,menu);top.append(openButton,menuWrap);
+      card.append(top);list.append(card);
     });
   }
   let completingClinicalHistoryId=null;
@@ -141,6 +143,9 @@
   function openCompleteClinicalHistory(patient){
     completingClinicalHistoryId=patient.id;
     $('completeClinicalPatientName').textContent=patient.fullName+' · DNI '+patient.dni;
+    const detailRows=[['Nombre y apellido',patient.fullName],['DNI',patient.dni],['Email',patient.email],['Fecha de nacimiento',patient.birthDate],['Edad',patient.age!==''&&patient.age!==null?patient.age+' años':''],['Género',patient.gender],['Domicilio',patient.address],['Localidad',patient.city],['Teléfono',patient.phone],['Cobertura de salud',patient.coverage],['Plan',patient.plan],['Número de afiliado',patient.memberNumber]];
+    const detailBox=$('clinicalPatientDetails');detailBox.replaceChildren();
+    detailRows.forEach(([label,value])=>{const item=document.createElement('div');item.className='clinical-patient-detail';const caption=document.createElement('span');caption.textContent=label;const content=document.createElement('strong');content.textContent=value||'—';item.append(caption,content);detailBox.append(item);});
     $('clinicalPersonalHistory').value=patient.personalHistory||'';
     $('clinicalUsualMedication').value=patient.usualMedication||'';
     $('clinicalNotes').value=patient.notes||'';
