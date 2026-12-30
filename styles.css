@@ -596,3 +596,8 @@ body{background:var(--bg);color:var(--ink)}
 .clinical-patient-detail span{color:#898397;font-size:10px;font-weight:700}
 .clinical-patient-detail strong{overflow-wrap:anywhere;color:#40365c;font-size:13px;font-weight:700}
 @media(max-width:560px){.clinical-patient-details{grid-template-columns:1fr 1fr;gap:11px}.clinical-patient-data-section{padding:14px}}
+
+
+/* Ocultar por completo los campos editables al abrir la historia desde la tarjeta */
+#clinicalEditableBackground[hidden],
+#clinicalBackgroundReadOnly[hidden]{display:none!important}
