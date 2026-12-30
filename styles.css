@@ -554,3 +554,8 @@ body{background:var(--bg);color:var(--ink)}
 .clinical-history-menu button.danger{color:#c43e4b}
 .clinical-demo-button{display:block;margin-top:10px;padding:9px 13px;border:1px dashed #b9a8d8;border-radius:9px;background:#faf8fd;color:#72569e;font-size:12px;font-weight:600;cursor:pointer}
 .clinical-demo-note{margin:7px 0 12px;color:#928aa0;font-size:11px}
+
+.clinical-search-wrap{margin:14px 0 12px}
+.clinical-search-wrap input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d9ccec;border-radius:9px;background:#fff;color:#40365c;font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.clinical-search-wrap input::placeholder{color:#a39aaf}
+.clinical-search-wrap input:focus{border-color:#9b7bd0;box-shadow:0 0 0 3px rgba(155,123,208,.12)}
