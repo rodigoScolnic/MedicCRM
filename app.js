@@ -492,12 +492,14 @@
     const products=route==='products';
     const chart=route==='chart';
     const debtors=route==='debtors';
-    $('dashboardPage').hidden=sales||products||chart||debtors;
+    const clinical=route==='clinical';
+    $('dashboardPage').hidden=sales||products||chart||debtors||clinical;
     $('dailySalesPage').hidden=!sales;
     $('productsPage').hidden=!products;
     $('chartPage').hidden=!chart;
     $('debtorsPage').hidden=!debtors;
-    $('navHome').classList.toggle('active',!sales&&!products&&!chart&&!debtors);
+    $('clinicalHistoriesPage').hidden=!clinical;
+    $('navHome').classList.toggle('active',!sales&&!products&&!chart&&!debtors&&!clinical);
     $('navDailySales').classList.toggle('active',sales);
     $('navProducts').classList.toggle('active',products);
     $('navChart').classList.toggle('active',chart);
@@ -508,9 +510,14 @@
   }
   $('goToday').addEventListener('click',()=>{selectedSalesDate=localDate();renderDailySales();});
   $('debtorsGoToday').addEventListener('click',()=>{selectedDebtorsDate=localDate();renderDebtors();});
+  $('openClinicalHistories').addEventListener('click',()=>{
+    $('dropdownMenu').classList.remove('open');
+    $('menuToggle').setAttribute('aria-expanded','false');
+    navigate('clinical');
+  });
   $('navHome').addEventListener('click',()=>navigate('home'));
   $('navDailySales').addEventListener('click',()=>navigate('sales'));
-  window.addEventListener('hashchange',()=>showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':location.hash==='#deudores'?'debtors':'home'));
+  window.addEventListener('hashchange',()=>showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':location.hash==='#deudores'?'debtors':location.hash==='#historias-clinicas'?'clinical':'home'));
   $('navProducts').addEventListener('click',()=>navigate('products'));
   $('navChart').addEventListener('click',()=>navigate('chart'));
   const chartYears=$('chartYear');
@@ -633,5 +640,5 @@
     }
   });
   render();
-  showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':'home');
+  showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':location.hash==='#deudores'?'debtors':location.hash==='#historias-clinicas'?'clinical':'home');
 })();
