@@ -579,12 +579,27 @@
   });
   $('clinicalHistoryForm').addEventListener('submit',event=>{
     event.preventDefault();
-    const stepFields=[...document.querySelector('.clinical-form-step[data-step="3"]').querySelectorAll('input,select')];
-    const invalid=stepFields.find(field=>field.required&&!field.checkValidity());
-    if(invalid){invalid.reportValidity();return;}
+    const requiredFields=[...$('clinicalHistoryForm').querySelectorAll('[required]')];
+    const invalid=requiredFields.find(field=>!field.value.trim()||!field.checkValidity());
+    if(invalid){
+      const step=invalid.closest('.clinical-form-step');
+      if(step){clinicalStep=Number(step.dataset.step);renderClinicalStep();}
+      invalid.reportValidity();
+      return;
+    }
     calculateClinicalAge();
     const patient={id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),fullName:$('clinicalFullName').value.trim(),dni:$('clinicalDni').value.trim(),email:$('clinicalEmail').value.trim(),birthDate:$('clinicalBirthDate').value,age:$('clinicalAge').value,gender:$('clinicalGender').value,address:$('clinicalAddress').value.trim(),city:$('clinicalCity').value.trim(),phone:$('clinicalPhone').value.trim(),coverage:$('clinicalCoverage').value.trim(),plan:$('clinicalPlan').value.trim(),memberNumber:$('clinicalMemberNumber').value.trim(),createdAt:new Date().toISOString()};
-    state.clinicalHistories.push(patient);saveState();closeClinicalHistoryModal();renderClinicalHistories();showToast('Historia clínica guardada correctamente.');
+    try{
+      state.clinicalHistories=Array.isArray(state.clinicalHistories)?state.clinicalHistories:[];
+      state.clinicalHistories.push(patient);
+      saveState();
+      closeClinicalHistoryModal();
+      renderClinicalHistories();
+      showToast('Historia clínica guardada correctamente.');
+    }catch(error){
+      state.clinicalHistories=state.clinicalHistories.filter(item=>item.id!==patient.id);
+      $('clinicalHistoryFeedback').textContent='No se pudo guardar. Revisá el espacio disponible del navegador e intentá nuevamente.';
+    }
   });
   $('openClinicalHistories').addEventListener('click',()=>{
     $('dropdownMenu').classList.remove('open');
