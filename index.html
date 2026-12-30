@@ -117,6 +117,7 @@
       </section>
       <section class="clinical-histories-panel" aria-label="Historias clínicas cargadas">
         <div class="clinical-histories-heading"><h3>Historias cargadas</h3><span id="clinicalHistoryCount">0 registros</span></div>
+        <button type="button" class="primary-button clinical-add-button" id="addClinicalHistory">＋ Agregar nueva historia clínica</button>
         <div id="clinicalHistoriesList" class="clinical-histories-list">
           <p class="clinical-histories-empty">Todavía no hay historias clínicas cargadas.</p>
         </div>
@@ -250,6 +251,39 @@
         <div class="amount-input"><span>$</span><input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="Ingresá el monto" required inputmode="decimal"></div>
         <p class="form-feedback" id="paymentFeedback" aria-live="polite"></p>
         <button class="primary-button modal-submit" type="submit">Confirmar pago</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="clinicalHistoryModal" hidden>
+    <section class="modal clinical-history-modal" role="dialog" aria-modal="true" aria-labelledby="clinicalHistoryModalTitle">
+      <button class="modal-close" id="closeClinicalHistoryModal" type="button" aria-label="Cerrar">×</button>
+      <p class="eyebrow">NUEVO PACIENTE</p>
+      <h2 id="clinicalHistoryModalTitle">Nueva historia clínica</h2>
+      <div class="clinical-step-progress"><span id="clinicalStepLabel">Paso 1 de 4</span><div><i id="clinicalStepProgress"></i></div></div>
+      <form id="clinicalHistoryForm">
+        <section class="clinical-form-step" data-step="0"><h3>Datos personales</h3>
+          <label for="clinicalFullName">Nombre y apellido</label><input id="clinicalFullName" name="fullName" type="text" maxlength="140" required placeholder="Nombre completo">
+          <label for="clinicalDni">DNI</label><input id="clinicalDni" name="dni" type="text" inputmode="numeric" maxlength="20" required placeholder="Número de documento">
+          <label for="clinicalEmail">Email</label><input id="clinicalEmail" name="email" type="email" maxlength="160" placeholder="correo@ejemplo.com">
+        </section>
+        <section class="clinical-form-step" data-step="1" hidden><h3>Datos de nacimiento</h3>
+          <label for="clinicalBirthDate">Fecha de nacimiento</label><input id="clinicalBirthDate" name="birthDate" type="date" required>
+          <label for="clinicalAge">Edad</label><input id="clinicalAge" name="age" type="number" readonly placeholder="Se calcula automáticamente">
+          <label for="clinicalGender">Género</label><select id="clinicalGender" name="gender" required><option value="">Seleccionar</option><option>Femenino</option><option>Masculino</option><option>No binario</option><option>Otro</option><option>Prefiere no especificar</option></select>
+        </section>
+        <section class="clinical-form-step" data-step="2" hidden><h3>Datos de contacto</h3>
+          <label for="clinicalAddress">Domicilio</label><input id="clinicalAddress" name="address" type="text" maxlength="180" required placeholder="Calle y altura">
+          <label for="clinicalCity">Localidad</label><input id="clinicalCity" name="city" type="text" maxlength="120" required placeholder="Localidad">
+          <label for="clinicalPhone">Teléfono</label><input id="clinicalPhone" name="phone" type="tel" maxlength="40" required placeholder="Código de área y número">
+        </section>
+        <section class="clinical-form-step" data-step="3" hidden><h3>Cobertura de salud</h3>
+          <label for="clinicalCoverage">Cobertura de salud</label><input id="clinicalCoverage" name="coverage" type="text" maxlength="140" required placeholder="Obra social o prepaga">
+          <label for="clinicalPlan">Plan</label><input id="clinicalPlan" name="plan" type="text" maxlength="100" placeholder="Nombre del plan">
+          <label for="clinicalMemberNumber">Número de afiliado</label><input id="clinicalMemberNumber" name="memberNumber" type="text" maxlength="80" required placeholder="Número de afiliado">
+        </section>
+        <p class="form-feedback" id="clinicalHistoryFeedback" aria-live="polite"></p>
+        <div class="clinical-step-actions"><button type="button" class="clinical-back-button" id="clinicalStepBack" hidden>Anterior</button><button type="button" class="primary-button" id="clinicalStepNext">Siguiente</button><button type="submit" class="primary-button" id="clinicalStepSave" hidden>Guardar historia</button></div>
       </form>
     </section>
   </div>
