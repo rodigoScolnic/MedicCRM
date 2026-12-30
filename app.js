@@ -1,5 +1,7 @@
 (() => {
   const STORAGE_KEY = 'mediccrm.dailyBudget.v1';
+  const LOGIN_USER = 'Guadalupe';
+  const LOGIN_PASSWORD = 'admin';
   const $ = id => document.getElementById(id);
   const money = value => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(value || 0);
   const localDate = (date = new Date()) => {
@@ -607,6 +609,27 @@
       state.entries.push({id,...movement,createdAt:new Date().toISOString()});
       saveState();closeForm();render();
       showToast((currentType==='income'?'Ingreso':'Gasto')+' registrado correctamente.');
+    }
+  });
+  const loginScreen=$('loginScreen');
+  const appShell=document.querySelector('.app-shell');
+  if(sessionStorage.getItem('adIntegrum.loggedIn')==='true'){
+    loginScreen.hidden=true;
+    appShell.hidden=false;
+  }
+  $('loginForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const username=$('loginUsername').value.trim();
+    const password=$('loginPassword').value;
+    if(username===LOGIN_USER&&password===LOGIN_PASSWORD){
+      sessionStorage.setItem('adIntegrum.loggedIn','true');
+      $('loginError').textContent='';
+      loginScreen.hidden=true;
+      appShell.hidden=false;
+    }else{
+      $('loginError').textContent='Usuario o contraseña incorrectos.';
+      $('loginPassword').value='';
+      $('loginPassword').focus();
     }
   });
   render();
