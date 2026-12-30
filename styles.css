@@ -583,3 +583,16 @@ body{background:var(--bg);color:var(--ink)}
 .clinical-record-empty{margin:0;padding:18px;border:1px dashed #ded2fa;border-radius:9px;color:#898397;font-size:12px;text-align:center}
 .clinical-records-section>#addClinicalRecord{justify-self:start;padding:0 22px}
 @media(max-width:600px){.clinical-fullscreen-content{padding:22px 17px 45px}.clinical-fullscreen-header h2{font-size:23px}}
+
+
+/* Tarjetas de pacientes como accesos a la historia completa */
+.clinical-history-open-button{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
+.clinical-history-open-button:hover strong{text-decoration:underline;text-decoration-color:#a78bfa;text-underline-offset:3px}
+.clinical-history-open-button:focus-visible{outline:2px solid #a78bfa;outline-offset:5px;border-radius:5px}
+.clinical-patient-data-section{margin-top:22px;padding:18px;border:1px solid #e8e1f4;border-radius:12px;background:#fbfaff}
+.clinical-patient-data-section h3{margin:0 0 14px;color:#40365c;font:800 16px Manrope,sans-serif}
+.clinical-patient-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.clinical-patient-detail{display:grid;gap:4px;min-width:0}
+.clinical-patient-detail span{color:#898397;font-size:10px;font-weight:700}
+.clinical-patient-detail strong{overflow-wrap:anywhere;color:#40365c;font-size:13px;font-weight:700}
+@media(max-width:560px){.clinical-patient-details{grid-template-columns:1fr 1fr;gap:11px}.clinical-patient-data-section{padding:14px}}
