@@ -119,7 +119,7 @@
       const details=document.createElement('p');
       details.textContent=[patient.age!==''&&patient.age!==null?patient.age+' años':'',patient.city,patient.coverage,patient.plan].filter(Boolean).join(' · ');
       const openButton=document.createElement('button');openButton.type='button';openButton.className='clinical-history-open-button';openButton.setAttribute('aria-label','Ver historia clínica completa de '+patient.fullName);
-      openButton.append(heading,details);openButton.addEventListener('click',()=>openCompleteClinicalHistory(patient));
+      openButton.append(heading,details);openButton.addEventListener('click',()=>openCompleteClinicalHistory(patient,true));
       menuWrap.append(menuButton,menu);top.append(openButton,menuWrap);
       card.append(top);list.append(card);
     });
@@ -140,7 +140,7 @@
       item.append(date,body);list.append(item);
     });
   }
-  function openCompleteClinicalHistory(patient){
+  function openCompleteClinicalHistory(patient,readOnly=false){
     completingClinicalHistoryId=patient.id;
     $('completeClinicalPatientName').textContent=patient.fullName+' · DNI '+patient.dni;
     const detailRows=[['Nombre y apellido',patient.fullName],['DNI',patient.dni],['Email',patient.email],['Fecha de nacimiento',patient.birthDate],['Edad',patient.age!==''&&patient.age!==null?patient.age+' años':''],['Género',patient.gender],['Domicilio',patient.address],['Localidad',patient.city],['Teléfono',patient.phone],['Cobertura de salud',patient.coverage],['Plan',patient.plan],['Número de afiliado',patient.memberNumber]];
@@ -149,6 +149,8 @@
     $('clinicalPersonalHistory').value=patient.personalHistory||'';
     $('clinicalUsualMedication').value=patient.usualMedication||'';
     $('clinicalNotes').value=patient.notes||'';
+    ['clinicalPersonalHistory','clinicalUsualMedication','clinicalNotes'].forEach(id=>{$(id).readOnly=readOnly;});
+    $('saveClinicalBackground').hidden=readOnly;
     $('clinicalNewRecord').value='';
     $('clinicalRecordFeedback').textContent='';
     renderClinicalRecords(patient);
