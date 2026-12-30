@@ -538,7 +538,7 @@
   }
 
   function navigate(route){
-    const target=route==='sales'?'#ventas':route==='products'?'#productos':route==='chart'?'#grafico':route==='debtors'?'#deudores':'#inicio';
+    const target=route==='sales'?'#ventas':route==='products'?'#productos':route==='chart'?'#grafico':route==='debtors'?'#deudores':route==='clinical'?'#historias-clinicas':'#inicio';
     if(location.hash===target)showRoute(route);else location.hash=target;
   }
   function showRoute(route){
