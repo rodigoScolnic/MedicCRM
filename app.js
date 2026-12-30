@@ -59,6 +59,7 @@
   }
 
   let clinicalStep=0;
+  let editingClinicalHistoryId=null;
   function calculateClinicalAge(){
     const value=$('clinicalBirthDate').value;
     if(!value){$('clinicalAge').value='';return;}
@@ -88,17 +89,40 @@
     }
     histories.slice().reverse().forEach(patient=>{
       const card=document.createElement('article');card.className='clinical-history-card';
+      const top=document.createElement('div');top.className='clinical-history-card-top';
       const heading=document.createElement('div');heading.className='clinical-history-card-heading';
       const name=document.createElement('strong');name.textContent=patient.fullName;
       const dni=document.createElement('span');dni.textContent='DNI '+patient.dni;
       heading.append(name,dni);
+      const menuWrap=document.createElement('div');menuWrap.className='clinical-history-actions';
+      const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='clinical-history-menu-toggle';menuButton.textContent='⋮';menuButton.setAttribute('aria-label','Opciones de '+patient.fullName);menuButton.setAttribute('aria-expanded','false');
+      const menu=document.createElement('div');menu.className='clinical-history-menu';menu.hidden=true;
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>{menu.hidden=true;openEditClinicalHistory(patient);});
+      const remove=document.createElement('button');remove.type='button';remove.textContent='Borrar';remove.className='danger';remove.addEventListener('click',()=>{
+        if(!window.confirm('¿Querés borrar la historia clínica de '+patient.fullName+'? Esta acción no se puede deshacer.'))return;
+        const previous=state.clinicalHistories.slice();
+        state.clinicalHistories=state.clinicalHistories.filter(item=>item.id!==patient.id);
+        try{saveState();renderClinicalHistories();showToast('Historia clínica eliminada.');}
+        catch(error){state.clinicalHistories=previous;showToast('No se pudo borrar la historia clínica.');}
+      });
+      menu.append(edit,remove);
+      menuButton.addEventListener('click',()=>{
+        const willOpen=menu.hidden;
+        list.querySelectorAll('.clinical-history-menu').forEach(other=>{other.hidden=true;});
+        list.querySelectorAll('.clinical-history-menu-toggle').forEach(other=>other.setAttribute('aria-expanded','false'));
+        menu.hidden=!willOpen;menuButton.setAttribute('aria-expanded',String(willOpen));
+      });
+      menuWrap.append(menuButton,menu);top.append(heading,menuWrap);
       const details=document.createElement('p');
       details.textContent=[patient.age!==''&&patient.age!==null?patient.age+' años':'',patient.city,patient.coverage,patient.plan].filter(Boolean).join(' · ');
-      card.append(heading,details);list.append(card);
+      card.append(top,details);list.append(card);
     });
   }
   function openClinicalHistoryModal(){
+    editingClinicalHistoryId=null;
     $('clinicalHistoryForm').reset();
+    $('clinicalHistoryModalTitle').textContent='Nueva historia clínica';
+    $('clinicalStepSave').textContent='Guardar historia';
     clinicalStep=0;
     $('clinicalHistoryFeedback').textContent='';
     calculateClinicalAge();
@@ -106,10 +130,48 @@
     $('clinicalHistoryModal').hidden=false;
     $('clinicalFullName').focus();
   }
+  function openEditClinicalHistory(patient){
+    editingClinicalHistoryId=patient.id;
+    $('clinicalHistoryForm').reset();
+    $('clinicalHistoryModalTitle').textContent='Editar historia clínica';
+    $('clinicalStepSave').textContent='Guardar cambios';
+    ['fullName','dni','email','birthDate','gender','address','city','phone','coverage','plan','memberNumber'].forEach(key=>{
+      const field=$('clinical'+key.charAt(0).toUpperCase()+key.slice(1));
+      if(field)field.value=patient[key]??'';
+    });
+    calculateClinicalAge();
+    clinicalStep=0;renderClinicalStep();
+    $('clinicalHistoryModal').hidden=false;
+    $('clinicalFullName').focus();
+  }
   function closeClinicalHistoryModal(){
     $('clinicalHistoryModal').hidden=true;
     $('clinicalHistoryForm').reset();
+    $('clinicalHistoryModalTitle').textContent='Nueva historia clínica';
+    $('clinicalStepSave').textContent='Guardar historia';
+    editingClinicalHistoryId=null;
     clinicalStep=0;
+  }
+  function addClinicalTestHistories(){
+    const existing=state.clinicalHistories.filter(patient=>patient.isDemo).length;
+    if(existing>=50){showToast('Ya están cargadas las 50 historias de prueba.');return;}
+    const firstNames=['Sofía','Mateo','Valentina','Benjamín','Camila','Joaquín','Martina','Tomás','Lucía','Santiago'];
+    const lastNames=['Gómez','Pérez','Rodríguez','Fernández','López','Martínez','García','Sánchez','Romero','Torres'];
+    const cities=['Villa Ballester','San Martín','San Andrés','Villa Bosch','Caseros','Munro','Florida','San Isidro','Boulogne','Vicente López'];
+    const coverages=['OSDE','Swiss Medical','Galeno','Medifé','Hospital Italiano'];
+    const today=new Date();
+    const generated=[];
+    for(let i=existing;i<50;i++){
+      const birth=new Date(today.getFullYear()-(18+(i%55)),i%12,(i%27)+1);
+      const date=birth.getFullYear()+'-'+String(birth.getMonth()+1).padStart(2,'0')+'-'+String(birth.getDate()).padStart(2,'0');
+      const first=firstNames[i%firstNames.length],last=lastNames[Math.floor(i/firstNames.length)%lastNames.length];
+      generated.push({id:'demo-clinical-'+(i+1),fullName:first+' '+last+' (PRUEBA '+String(i+1).padStart(2,'0')+')',dni:String(99000000+i),email:'paciente.prueba.'+(i+1)+'@example.com',birthDate:date,age:'',gender:i%2?'Femenino':'Masculino',address:'Calle ficticia '+(100+i),city:cities[i%cities.length],phone:'110000'+String(1000+i),coverage:coverages[i%coverages.length],plan:'Plan de prueba '+(i%4+1),memberNumber:'DEMO-'+String(i+1).padStart(4,'0'),createdAt:new Date().toISOString(),isDemo:true});
+      const birthDate=new Date(date+'T12:00:00');let age=today.getFullYear()-birthDate.getFullYear();if(today.getMonth()<birthDate.getMonth()||(today.getMonth()===birthDate.getMonth()&&today.getDate()<birthDate.getDate()))age--;generated[generated.length-1].age=String(age);
+    }
+    const previous=state.clinicalHistories.slice();
+    state.clinicalHistories=[...state.clinicalHistories,...generated];
+    try{saveState();renderClinicalHistories();showToast('Se agregaron 50 historias clínicas ficticias.');}
+    catch(error){state.clinicalHistories=previous;showToast('No se pudieron cargar los datos de prueba.');}
   }
 
   function openEditProduct(product){
@@ -567,6 +629,7 @@
   $('goToday').addEventListener('click',()=>{selectedSalesDate=localDate();renderDailySales();});
   $('debtorsGoToday').addEventListener('click',()=>{selectedDebtorsDate=localDate();renderDebtors();});
   $('addClinicalHistory').addEventListener('click',openClinicalHistoryModal);
+  $('addClinicalTestHistories').addEventListener('click',addClinicalTestHistories);
   $('closeClinicalHistoryModal').addEventListener('click',closeClinicalHistoryModal);
   $('clinicalHistoryModal').addEventListener('click',event=>{if(event.target===$('clinicalHistoryModal'))closeClinicalHistoryModal();});
   $('clinicalBirthDate').addEventListener('input',calculateClinicalAge);
@@ -588,16 +651,22 @@
       return;
     }
     calculateClinicalAge();
-    const patient={id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),fullName:$('clinicalFullName').value.trim(),dni:$('clinicalDni').value.trim(),email:$('clinicalEmail').value.trim(),birthDate:$('clinicalBirthDate').value,age:$('clinicalAge').value,gender:$('clinicalGender').value,address:$('clinicalAddress').value.trim(),city:$('clinicalCity').value.trim(),phone:$('clinicalPhone').value.trim(),coverage:$('clinicalCoverage').value.trim(),plan:$('clinicalPlan').value.trim(),memberNumber:$('clinicalMemberNumber').value.trim(),createdAt:new Date().toISOString()};
+    const patient={id:editingClinicalHistoryId|| (window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),fullName:$('clinicalFullName').value.trim(),dni:$('clinicalDni').value.trim(),email:$('clinicalEmail').value.trim(),birthDate:$('clinicalBirthDate').value,age:$('clinicalAge').value,gender:$('clinicalGender').value,address:$('clinicalAddress').value.trim(),city:$('clinicalCity').value.trim(),phone:$('clinicalPhone').value.trim(),coverage:$('clinicalCoverage').value.trim(),plan:$('clinicalPlan').value.trim(),memberNumber:$('clinicalMemberNumber').value.trim(),createdAt:new Date().toISOString()};
     try{
+      const previous=state.clinicalHistories.slice();
       state.clinicalHistories=Array.isArray(state.clinicalHistories)?state.clinicalHistories:[];
-      state.clinicalHistories.push(patient);
-      saveState();
+      if(editingClinicalHistoryId){
+        const index=state.clinicalHistories.findIndex(item=>item.id===editingClinicalHistoryId);
+        if(index<0)throw new Error('No se encontró la historia clínica.');
+        patient.isDemo=state.clinicalHistories[index].isDemo||false;
+        state.clinicalHistories[index]={...state.clinicalHistories[index],...patient};
+      }else state.clinicalHistories.push(patient);
+      try{saveState();}catch(error){state.clinicalHistories=previous;throw error;}
+      const wasEditing=Boolean(editingClinicalHistoryId);
       closeClinicalHistoryModal();
       renderClinicalHistories();
-      showToast('Historia clínica guardada correctamente.');
+      showToast(wasEditing?'Historia clínica actualizada.':'Historia clínica guardada correctamente.');
     }catch(error){
-      state.clinicalHistories=state.clinicalHistories.filter(item=>item.id!==patient.id);
       $('clinicalHistoryFeedback').textContent='No se pudo guardar. Revisá el espacio disponible del navegador e intentá nuevamente.';
     }
   });
