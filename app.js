@@ -149,7 +149,19 @@
     $('clinicalPersonalHistory').value=patient.personalHistory||'';
     $('clinicalUsualMedication').value=patient.usualMedication||'';
     $('clinicalNotes').value=patient.notes||'';
-    ['clinicalPersonalHistory','clinicalUsualMedication','clinicalNotes'].forEach(id=>{$(id).readOnly=readOnly;});
+    const editableBackground=$('clinicalEditableBackground');
+    const readOnlyBackground=$('clinicalBackgroundReadOnly');
+    editableBackground.hidden=readOnly;
+    readOnlyBackground.hidden=!readOnly;
+    readOnlyBackground.replaceChildren();
+    if(readOnly){
+      [['Antecedentes personales',patient.personalHistory],['Medicación habitual',patient.usualMedication],['Notas',patient.notes]].forEach(([label,value])=>{
+        const item=document.createElement('div');item.className='clinical-background-readonly-item';
+        const title=document.createElement('strong');title.textContent=label;
+        const content=document.createElement('p');content.textContent=value||'Sin información registrada.';
+        item.append(title,content);readOnlyBackground.append(item);
+      });
+    }
     $('saveClinicalBackground').hidden=readOnly;
     $('clinicalNewRecord').value='';
     $('clinicalRecordFeedback').textContent='';
