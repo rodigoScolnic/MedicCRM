@@ -1,7 +1,11 @@
 (() => {
   const STORAGE_KEY = 'mediccrm.dailyBudget.v1';
-  const LOGIN_USER = 'Guadalupe';
-  const LOGIN_PASSWORD = 'admin';
+  let currentProfessional = '';
+  const supabaseClient = window.supabase?.createClient(
+    'https://gnzbbldpvkkoqhidetsf.supabase.co',
+    'sb_publishable_u9mARZM00ZBbHPUVBzF6mg_KdHN84GD',
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+  );
   const $ = id => document.getElementById(id);
   const money = value => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(value || 0);
   const localDate = (date = new Date()) => {
@@ -192,7 +196,7 @@
     const value=$('clinicalNewRecord').value.trim();
     if(!patient||!value){$('clinicalRecordFeedback').textContent='Escribí el registro de atención antes de agregarlo.';return;}
     const previous=Array.isArray(patient.records)?patient.records.slice():[];
-    const professional=sessionStorage.getItem('adIntegrum.username')||LOGIN_USER;
+    const professional=currentProfessional||'Profesional';
     patient.records=[...previous,{id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now()),text:value,createdAt:new Date().toISOString(),professional}];
     try{saveState();$('clinicalNewRecord').value='';$('clinicalRecordFeedback').textContent='Registro agregado.';renderClinicalRecords(patient);}
     catch(error){patient.records=previous;$('clinicalRecordFeedback').textContent='No se pudo guardar el registro.';}
@@ -865,25 +869,47 @@
   });
   const loginScreen=$('loginScreen');
   const appShell=document.querySelector('.app-shell');
-  if(sessionStorage.getItem('adIntegrum.loggedIn')==='true'){
-    loginScreen.hidden=true;
-    appShell.hidden=false;
-  }
-  $('loginForm').addEventListener('submit',event=>{
-    event.preventDefault();
-    const username=$('loginUsername').value.trim();
-    const password=$('loginPassword').value;
-    if(username===LOGIN_USER&&password===LOGIN_PASSWORD){
-      sessionStorage.setItem('adIntegrum.loggedIn','true');
-      sessionStorage.setItem('adIntegrum.username',username);
-      $('loginError').textContent='';
-      loginScreen.hidden=true;
-      appShell.hidden=false;
+  function applyAuthSession(session){
+    const user=session?.user;
+    loginScreen.hidden=!!user;
+    appShell.hidden=!user;
+    if(user){
+      currentProfessional=user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'Profesional';
     }else{
-      $('loginError').textContent='Usuario o contraseña incorrectos.';
+      currentProfessional='';
+    }
+  }
+  if(!supabaseClient){
+    $('loginError').textContent='No se pudo iniciar el módulo de acceso. Recargá la página.';
+  }else{
+    supabaseClient.auth.onAuthStateChange((_event,session)=>applyAuthSession(session));
+    supabaseClient.auth.getSession().then(({data,error})=>{
+      if(error){$('loginError').textContent='No se pudo verificar la sesión. Volvé a ingresar.';return;}
+      applyAuthSession(data.session);
+    });
+  }
+  $('loginForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!supabaseClient){$('loginError').textContent='No se pudo conectar con el servicio de acceso.';return;}
+    const email=$('loginUsername').value.trim();
+    const password=$('loginPassword').value;
+    const submit=$('loginForm').querySelector('button[type="submit"]');
+    submit.disabled=true;
+    submit.textContent='Ingresando…';
+    $('loginError').textContent='';
+    const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+    submit.disabled=false;
+    submit.textContent='Ingresar';
+    if(error){
+      $('loginError').textContent='No se pudo iniciar sesión. Revisá el correo y la contraseña.';
       $('loginPassword').value='';
       $('loginPassword').focus();
     }
+  });
+  $('signOutButton').addEventListener('click',async()=>{
+    if(!supabaseClient)return;
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)showToast('No se pudo cerrar la sesión. Intentá nuevamente.');
   });
   render();
   showRoute(location.hash==='#ventas'?'sales':location.hash==='#productos'?'products':location.hash==='#grafico'?'chart':location.hash==='#deudores'?'debtors':location.hash==='#historias-clinicas'?'clinical':'home');
