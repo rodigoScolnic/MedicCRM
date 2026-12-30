@@ -542,3 +542,15 @@ body{background:var(--bg);color:var(--ink)}
 .clinical-history-card-heading span{color:#8056d9;font-size:11px;font-weight:700;white-space:nowrap}
 .clinical-history-card p{margin:7px 0 0;color:#898397;font-size:11px;line-height:1.5}
 @media(max-width:480px){.clinical-history-modal{padding:23px 18px}.clinical-history-card-heading{display:grid;gap:5px}}
+
+
+.clinical-history-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.clinical-history-actions{position:relative;flex:0 0 auto}
+.clinical-history-menu-toggle{width:30px;height:30px;border:1px solid #e8e1f4;border-radius:8px;background:#fff;color:#66528a;font-size:21px;line-height:1;cursor:pointer}
+.clinical-history-menu{position:absolute;z-index:20;right:0;top:34px;min-width:116px;padding:5px;background:#fff;border:1px solid #e8e1f4;border-radius:9px;box-shadow:0 8px 24px rgba(42,29,70,.14)}
+.clinical-history-menu[hidden]{display:none}
+.clinical-history-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:#40365c;font-size:12px;cursor:pointer}
+.clinical-history-menu button:hover{background:#f5f1fb}
+.clinical-history-menu button.danger{color:#c43e4b}
+.clinical-demo-button{display:block;margin-top:10px;padding:9px 13px;border:1px dashed #b9a8d8;border-radius:9px;background:#faf8fd;color:#72569e;font-size:12px;font-weight:600;cursor:pointer}
+.clinical-demo-note{margin:7px 0 12px;color:#928aa0;font-size:11px}
