@@ -265,7 +265,8 @@
         <button type="button" id="closeCompleteClinicalHistory" class="clinical-fullscreen-close" aria-label="Cerrar">×</button>
       </header>
       <section class="clinical-patient-data-section"><h3>Datos del paciente</h3><div id="clinicalPatientDetails" class="clinical-patient-details"></div></section>
-      <div class="clinical-fullscreen-fields">
+      <div id="clinicalBackgroundReadOnly" class="clinical-background-readonly" hidden></div>
+      <div id="clinicalEditableBackground" class="clinical-fullscreen-fields">
         <label for="clinicalPersonalHistory">Antecedentes personales</label>
         <textarea id="clinicalPersonalHistory" rows="4" placeholder="Registrar antecedentes personales..."></textarea>
         <label for="clinicalUsualMedication">Medicación habitual</label>
