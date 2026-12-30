@@ -108,7 +108,8 @@
         try{saveState();renderClinicalHistories();showToast('Historia clínica eliminada.');}
         catch(error){state.clinicalHistories=previous;showToast('No se pudo borrar la historia clínica.');}
       });
-      menu.append(edit,remove);
+      const complete=document.createElement('button');complete.type='button';complete.textContent='Completar historia clínica';complete.addEventListener('click',()=>{menu.hidden=true;openCompleteClinicalHistory(patient);});
+      menu.append(complete,edit,remove);
       menuButton.addEventListener('click',()=>{
         const willOpen=menu.hidden;
         list.querySelectorAll('.clinical-history-menu').forEach(other=>{other.hidden=true;});
@@ -121,6 +122,59 @@
       card.append(top,details);list.append(card);
     });
   }
+  let completingClinicalHistoryId=null;
+  function formatClinicalRecordDate(value){
+    const date=new Date(value);
+    return date.toLocaleString('es-AR',{dateStyle:'long',timeStyle:'short'});
+  }
+  function renderClinicalRecords(patient){
+    const list=$('clinicalRecordsList');list.replaceChildren();
+    const records=Array.isArray(patient.records)?patient.records:[];
+    if(!records.length){const empty=document.createElement('p');empty.className='clinical-record-empty';empty.textContent='Todavía no hay registros de atención.';list.append(empty);return;}
+    records.slice().reverse().forEach(record=>{
+      const item=document.createElement('article');item.className='clinical-record-item';
+      const date=document.createElement('strong');date.textContent=formatClinicalRecordDate(record.createdAt);
+      const body=document.createElement('p');body.textContent=record.text;
+      item.append(date,body);list.append(item);
+    });
+  }
+  function openCompleteClinicalHistory(patient){
+    completingClinicalHistoryId=patient.id;
+    $('completeClinicalPatientName').textContent=patient.fullName+' · DNI '+patient.dni;
+    $('clinicalPersonalHistory').value=patient.personalHistory||'';
+    $('clinicalUsualMedication').value=patient.usualMedication||'';
+    $('clinicalNotes').value=patient.notes||'';
+    $('clinicalNewRecord').value='';
+    $('clinicalRecordFeedback').textContent='';
+    renderClinicalRecords(patient);
+    $('completeClinicalHistoryModal').hidden=false;
+    document.body.classList.add('clinical-fullscreen-open');
+  }
+  function closeCompleteClinicalHistory(){
+    $('completeClinicalHistoryModal').hidden=true;
+    completingClinicalHistoryId=null;
+    document.body.classList.remove('clinical-fullscreen-open');
+  }
+  function saveClinicalBackground(){
+    const patient=state.clinicalHistories.find(item=>item.id===completingClinicalHistoryId);
+    if(!patient)return;
+    const previous={personalHistory:patient.personalHistory,usualMedication:patient.usualMedication,notes:patient.notes};
+    patient.personalHistory=$('clinicalPersonalHistory').value.trim();
+    patient.usualMedication=$('clinicalUsualMedication').value.trim();
+    patient.notes=$('clinicalNotes').value.trim();
+    try{saveState();showToast('Historia clínica actualizada.');}
+    catch(error){Object.assign(patient,previous);showToast('No se pudieron guardar los cambios.');}
+  }
+  function addClinicalRecord(){
+    const patient=state.clinicalHistories.find(item=>item.id===completingClinicalHistoryId);
+    const value=$('clinicalNewRecord').value.trim();
+    if(!patient||!value){$('clinicalRecordFeedback').textContent='Escribí el registro de atención antes de agregarlo.';return;}
+    const previous=Array.isArray(patient.records)?patient.records.slice():[];
+    patient.records=[...previous,{id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now()),text:value,createdAt:new Date().toISOString()}];
+    try{saveState();$('clinicalNewRecord').value='';$('clinicalRecordFeedback').textContent='Registro agregado.';renderClinicalRecords(patient);}
+    catch(error){patient.records=previous;$('clinicalRecordFeedback').textContent='No se pudo guardar el registro.';}
+  }
+
   function openClinicalHistoryModal(){
     editingClinicalHistoryId=null;
     $('clinicalHistoryForm').reset();
@@ -632,6 +686,10 @@
   $('goToday').addEventListener('click',()=>{selectedSalesDate=localDate();renderDailySales();});
   $('debtorsGoToday').addEventListener('click',()=>{selectedDebtorsDate=localDate();renderDebtors();});
   $('addClinicalHistory').addEventListener('click',openClinicalHistoryModal);
+  $('closeCompleteClinicalHistory').addEventListener('click',closeCompleteClinicalHistory);
+  $('completeClinicalHistoryModal').addEventListener('click',event=>{if(event.target===$('completeClinicalHistoryModal'))closeCompleteClinicalHistory();});
+  $('saveClinicalBackground').addEventListener('click',saveClinicalBackground);
+  $('addClinicalRecord').addEventListener('click',addClinicalRecord);
   $('clinicalPatientSearch').addEventListener('input',renderClinicalHistories);
   $('addClinicalTestHistories').addEventListener('click',addClinicalTestHistories);
   $('closeClinicalHistoryModal').addEventListener('click',closeClinicalHistoryModal);
