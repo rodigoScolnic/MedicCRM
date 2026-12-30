@@ -12,7 +12,22 @@
   <script src="app.js?v=22" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <main class="login-screen" id="loginScreen">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <p class="login-eyebrow">AD INTEGRUM</p>
+      <h1 id="loginTitle">Bienvenida</h1>
+      <p class="login-subtitle">Ingresá para continuar</p>
+      <form id="loginForm" autocomplete="on">
+        <label for="loginUsername">Usuario</label>
+        <input id="loginUsername" name="username" type="text" placeholder="Usuario" autocomplete="username" required>
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+        <button class="login-submit" type="submit">Ingresar</button>
+      </form>
+    </section>
+  </main>
+  <div class="app-shell" hidden>
     <header class="topbar">
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">
         <span></span><span></span><span></span>
