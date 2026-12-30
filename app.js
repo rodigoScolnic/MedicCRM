@@ -83,11 +83,14 @@
     if(!list)return;
     list.replaceChildren();
     const histories=state.clinicalHistories||[];
-    $('clinicalHistoryCount').textContent=histories.length+' registro'+(histories.length===1?'':'s');
-    if(!histories.length){
-      const empty=document.createElement('p');empty.className='clinical-histories-empty';empty.textContent='Todavía no hay historias clínicas cargadas.';list.append(empty);return;
+    const query=($('clinicalPatientSearch')?.value||'').trim().toLocaleLowerCase('es');
+    const normalized=value=>String(value??'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+    const filtered=histories.filter(patient=>[patient.fullName,patient.dni,patient.email,patient.phone,patient.city].some(value=>normalized(value).includes(normalized(query))));
+    $('clinicalHistoryCount').textContent=query?filtered.length+' de '+histories.length+' registros':histories.length+' registro'+(histories.length===1?'':'s');
+    if(!filtered.length){
+      const empty=document.createElement('p');empty.className='clinical-histories-empty';empty.textContent=query?'No se encontraron pacientes con esa búsqueda.':'Todavía no hay historias clínicas cargadas.';list.append(empty);return;
     }
-    histories.slice().reverse().forEach(patient=>{
+    filtered.slice().reverse().forEach(patient=>{
       const card=document.createElement('article');card.className='clinical-history-card';
       const top=document.createElement('div');top.className='clinical-history-card-top';
       const heading=document.createElement('div');heading.className='clinical-history-card-heading';
@@ -629,6 +632,7 @@
   $('goToday').addEventListener('click',()=>{selectedSalesDate=localDate();renderDailySales();});
   $('debtorsGoToday').addEventListener('click',()=>{selectedDebtorsDate=localDate();renderDebtors();});
   $('addClinicalHistory').addEventListener('click',openClinicalHistoryModal);
+  $('clinicalPatientSearch').addEventListener('input',renderClinicalHistories);
   $('addClinicalTestHistories').addEventListener('click',addClinicalTestHistories);
   $('closeClinicalHistoryModal').addEventListener('click',closeClinicalHistoryModal);
   $('clinicalHistoryModal').addEventListener('click',event=>{if(event.target===$('clinicalHistoryModal'))closeClinicalHistoryModal();});
