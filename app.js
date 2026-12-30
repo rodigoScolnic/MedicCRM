@@ -135,9 +135,12 @@
     if(!records.length){const empty=document.createElement('p');empty.className='clinical-record-empty';empty.textContent='Todavía no hay registros de atención.';list.append(empty);return;}
     records.slice().reverse().forEach(record=>{
       const item=document.createElement('article');item.className='clinical-record-item';
+      const meta=document.createElement('div');meta.className='clinical-record-meta';
       const date=document.createElement('strong');date.textContent=formatClinicalRecordDate(record.createdAt);
+      const professional=document.createElement('span');professional.textContent='Profesional: '+(record.professional||'No identificado');
+      meta.append(date,professional);
       const body=document.createElement('p');body.textContent=record.text;
-      item.append(date,body);list.append(item);
+      item.append(meta,body);list.append(item);
     });
   }
   function openCompleteClinicalHistory(patient,readOnly=false){
@@ -189,7 +192,8 @@
     const value=$('clinicalNewRecord').value.trim();
     if(!patient||!value){$('clinicalRecordFeedback').textContent='Escribí el registro de atención antes de agregarlo.';return;}
     const previous=Array.isArray(patient.records)?patient.records.slice():[];
-    patient.records=[...previous,{id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now()),text:value,createdAt:new Date().toISOString()}];
+    const professional=sessionStorage.getItem('adIntegrum.username')||LOGIN_USER;
+    patient.records=[...previous,{id:window.crypto?.randomUUID?crypto.randomUUID():String(Date.now()),text:value,createdAt:new Date().toISOString(),professional}];
     try{saveState();$('clinicalNewRecord').value='';$('clinicalRecordFeedback').textContent='Registro agregado.';renderClinicalRecords(patient);}
     catch(error){patient.records=previous;$('clinicalRecordFeedback').textContent='No se pudo guardar el registro.';}
   }
@@ -871,6 +875,7 @@
     const password=$('loginPassword').value;
     if(username===LOGIN_USER&&password===LOGIN_PASSWORD){
       sessionStorage.setItem('adIntegrum.loggedIn','true');
+      sessionStorage.setItem('adIntegrum.username',username);
       $('loginError').textContent='';
       loginScreen.hidden=true;
       appShell.hidden=false;
