@@ -258,6 +258,32 @@
     </section>
   </div>
 
+  <div class="clinical-fullscreen-modal" id="completeClinicalHistoryModal" hidden>
+    <section class="clinical-fullscreen-content" role="dialog" aria-modal="true" aria-labelledby="completeClinicalTitle">
+      <header class="clinical-fullscreen-header">
+        <div><p class="eyebrow">AD INTEGRUM · HISTORIA CLÍNICA</p><h2 id="completeClinicalTitle">Historia clínica</h2><p id="completeClinicalPatientName"></p></div>
+        <button type="button" id="closeCompleteClinicalHistory" class="clinical-fullscreen-close" aria-label="Cerrar">×</button>
+      </header>
+      <div class="clinical-fullscreen-fields">
+        <label for="clinicalPersonalHistory">Antecedentes personales</label>
+        <textarea id="clinicalPersonalHistory" rows="4" placeholder="Registrar antecedentes personales..."></textarea>
+        <label for="clinicalUsualMedication">Medicación habitual</label>
+        <textarea id="clinicalUsualMedication" rows="3" placeholder="Registrar medicación habitual..."></textarea>
+        <label for="clinicalNotes">Notas</label>
+        <textarea id="clinicalNotes" rows="3" placeholder="Agregar notas generales..."></textarea>
+        <button type="button" class="primary-button clinical-save-background" id="saveClinicalBackground">Guardar cambios</button>
+      </div>
+      <section class="clinical-records-section">
+        <h3>Registros de atención</h3>
+        <div id="clinicalRecordsList" class="clinical-records-list"></div>
+        <label for="clinicalNewRecord">Nuevo registro</label>
+        <textarea id="clinicalNewRecord" rows="5" placeholder="Escribí el registro de esta atención..."></textarea>
+        <p id="clinicalRecordFeedback" class="form-feedback" aria-live="polite"></p>
+        <button type="button" class="primary-button" id="addClinicalRecord">＋ Agregar registro</button>
+      </section>
+    </section>
+  </div>
+
   <div class="modal-backdrop" id="clinicalHistoryModal" hidden>
     <section class="modal clinical-history-modal" role="dialog" aria-modal="true" aria-labelledby="clinicalHistoryModalTitle">
       <button class="modal-close" id="closeClinicalHistoryModal" type="button" aria-label="Cerrar">×</button>
